@@ -6,7 +6,7 @@ import { getHomepageData } from '../lib/publication-source';
 export const dynamic = 'force-dynamic';
 
 export default async function Home(){
-  const {featured, latestNews, analysis} = await getHomepageData();
+  const {featured, latestNews, alsoNews = [], analysis} = await getHomepageData();
 
   return (
     <main>
@@ -34,6 +34,19 @@ export default async function Home(){
               </article>
             ))}
           </div>
+          {alsoNews.length > 0 && (
+            <div className="alsoList">
+              <div className="kicker">Also important</div>
+              <ul>
+                {alsoNews.map(story => (
+                  <li key={story.canonical_key}>
+                    <span className="alsoPlace">{story.geography_label || story.countries?.[0] || 'Sahel'}</span>
+                    <Link href={`/articles/${story.slug}`}>{story.headline}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
 

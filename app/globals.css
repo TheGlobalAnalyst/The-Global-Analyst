@@ -103,3 +103,14 @@ a{color:inherit;text-decoration:none}
 .signupSuccess h3{margin:0 0 8px}
 .signupTrap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:540px){.signupFields{flex-direction:column}.signupFields .button{width:100%}}
+
+/* December 2026: byline, AI tag, also-important list, phone nav */
+.meta .byline strong{color:var(--ink)}
+.aiTag{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--red);border-radius:2px;color:var(--red);font-size:10px;font-weight:800;letter-spacing:.08em;line-height:15px;vertical-align:1px}
+.articleMeta .meta{font-size:14px}
+.alsoList{margin-top:14px;border-top:2px solid var(--ink);padding-top:14px}
+.alsoList ul{list-style:none;margin:8px 0 0;padding:0;columns:2;column-gap:34px}
+.alsoList li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;line-height:1.35}
+.alsoPlace{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.alsoList a:hover,.storyCard h3 a:hover,.analysisCard h3 a:hover{text-decoration:underline}
+@media(max-width:760px){.alsoList ul{columns:1}.navNewsletters{display:none}.nav{gap:14px}.subscribe{flex-shrink:0}}

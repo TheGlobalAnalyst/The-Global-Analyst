@@ -7,7 +7,8 @@ export default function StoryMeta({story}){
     : '';
   return (
     <div className="meta">
-      <Link href={`/authors/${articleProfileSlug(story) || story.author_role_slug || 'general-analyst'}`}><strong>{story.author_role}</strong></Link>
+      <Link className="byline" href={`/authors/${articleProfileSlug(story) || story.author_role_slug || 'general-analyst'}`}><strong>{story.author_role}</strong></Link>
+      <span className="aiTag" title="Written by an AI analyst of The Global Analyst newsroom">AI</span>
       {date && <span> · {date}</span>}
     </div>
   );
