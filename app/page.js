@@ -25,7 +25,7 @@ export default async function Home(){
 
       {analysis.length > 0 && <section className="section" id="analysis">
         <div className="container">
-          <div className="sectionHeader"><h2 className="sectionTitle">More</h2></div>
+          <div className="sectionHeader"><h2 className="sectionTitle">Analysis &amp; More</h2><Link href="/analysis">All analysis →</Link></div>
           <div className="analysisGrid">
             {analysis.map(story => (
               <article className="analysisCard" key={story.canonical_key}>
