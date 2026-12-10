@@ -262,7 +262,7 @@ Deno.serve(async (req) => {
     const tool = TOOLS.find(t => t[0] === msg.params?.name);
     if (!tool) return Response.json({ jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'unknown tool' } });
     try { const out = await tool[3](msg.params?.arguments || {}); return reply({ content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] }); }
-    catch (e) { const f = e as Fail; await log('error:' + tool[0], null, null, { code: f.code, message: f.message }).catch(() => {});
+    catch (e) { const f = e as Fail; try { await log('error:' + tool[0], null, null, { code: f.code, message: f.message }); } catch { /* logging is best-effort */ }
       return reply({ isError: true, content: [{ type: 'text', text: JSON.stringify({ error: f.code || 'error', message: f.message }) }] }); }
   }
   return Response.json({ jsonrpc: '2.0', id: msg.id, error: { code: -32601, message: 'method not found' } });
