@@ -13,7 +13,7 @@ export default function Footer(){
           <Link href="/newsletters">Newsletters</Link>
           <Link href="/about#corrections">Corrections</Link>
           <a href="mailto:thesahelbrief@gmail.com">Contact</a>
-          <span>Privacy</span>
+          <Link href="/privacy">Privacy</Link>
           <span>Terms</span>
         </div>
       </div>
