@@ -8,7 +8,7 @@ export const metadata = {
     default: 'The Global Analyst',
     template: '%s | The Global Analyst'
   },
-  description: 'Wider monitoring, verified reporting and lasting context on the developments that matter.',
+  description: 'The Sahel Brief: a daily AI-powered briefing on Mali, Burkina Faso, Niger, Mauritania, Chad and Sudan, with every source linked.',
   icons: {
     icon: [
       { url: '/tga-favicon-v2.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
@@ -19,7 +19,7 @@ export const metadata = {
   },
   openGraph: {
     title: 'The Global Analyst',
-    description: 'See more. Miss less. Understand what matters. Verified reporting with wider context.',
+    description: 'The Sahel Brief: a daily AI-powered briefing on Mali, Burkina Faso, Niger, Mauritania, Chad and Sudan, with every source linked.',
     type: 'website',
     url: 'https://www.theglobalanalyst.com'
   }

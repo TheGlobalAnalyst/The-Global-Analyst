@@ -101,7 +101,7 @@ export default async function Home(){
       </section>
 
       <div className="aiBand">
-        <div className="container"><strong>See more. Miss less. Understand what matters.</strong> Our newsroom monitors reporting across languages and sources, checks important claims, and connects new developments to the context readers need.</div>
+        <div className="container"><strong>AI-powered news and analysis.</strong> Every morning our newsroom reads the region’s reporting in French, Arabic and English and links every source it uses. <Link href="/about">How we work →</Link></div>
       </div>
     </main>
   );
