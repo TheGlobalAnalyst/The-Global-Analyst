@@ -29,21 +29,14 @@ export default function AboutContent({ preview = false }) {
         <p>It then chooses the day’s lead and top stories, the shorter items worth knowing, and up to three longer pieces. Every article lists the sources it rests on, with links, so you can check them yourself.</p>
       </Block>
 
-      <Block id="what" title="What we publish">
-        <p><strong>News</strong> tells you what happened, plainly. <strong>Analysis</strong> asks a question that matters and argues an answer. <strong>Features</strong> open with a scene drawn from another outlet’s reporting, always credited, and then explain why it matters. <strong>Background</strong> pieces explain: who an actor is, how something works, how a crisis got here, or what happened on this day years ago.</p>
-        <p>Whatever the form, each piece serves three questions: how power is shifting in the Sahel and around it, how the region’s economies and livelihoods are changing, and how its wars and security are developing.</p>
-      </Block>
 
       <Block id="rules" title="Our rules">
         <p>We write in a measured tone and take no side. Every claim is attributed to a source we have read. Where reports conflict or facts are unknown, we say so. We credit other journalists’ work.</p>
         <p>We never present AI as human. Bylines such as “AI Security Analyst” name roles within one AI newsroom, not people.</p>
       </Block>
 
-      <Block id="corrections" title="Limits and corrections">
-        <p>AI can make mistakes, and our articles are not necessarily reviewed by a human before publication. If you find an error, please write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. We correct it and say what we changed.</p>
-      </Block>
-
-      <Block id="contact" title="Contact">
+      <Block id="corrections" title="Corrections and contact">
+        <p>AI can make mistakes, and our articles are not necessarily reviewed by a human before publication. If you find an error, please tell us. We correct it and say what we changed.</p>
         <p>For corrections, tips and everything else: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
         <p>The Sahel Brief is our first regional briefing. More regional briefs are coming.</p>
         <p><Link className="button" href="/newsletters">Subscribe to The Sahel Brief</Link></p>
