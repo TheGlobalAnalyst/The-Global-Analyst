@@ -12,7 +12,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 
-const VERSION = '1.1.2';
+const VERSION = '1.1.4';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -170,11 +170,11 @@ function newsletterHtml(date: string, arts: any[]) {
     if (heading !== section) { h.push('<h2 style="color:#000;font-size:15px;letter-spacing:.06em;border-top:2px solid #d90000;padding-top:12px;margin-top:28px">' + heading + '</h2>'); section = heading; }
     const url = `${WEBSITE}/articles/${a.slug}`;
     if (heading === 'ALSO IMPORTANT') {
-      h.push('<p style="margin:10px 0"><span style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(a.geography_label) + '</span><br><a href="' + url + '" style="color:#000;text-decoration:none;font-weight:bold">' + escape(a.headline) + '</a></p>');
+      h.push('<p style="margin:10px 0"><span style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(a.geography_label) + '</span><br><a href="' + url + '" style="color:#000000 !important;text-decoration:none;font-weight:bold"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a></p>');
     } else {
-      const label = heading === 'MORE' ? (a.genre[0].toUpperCase() + a.genre.slice(1)) + ' · ' + a.author_role : a.geography_label;
+      const label = heading === 'MORE' ? [a.genre[0].toUpperCase() + a.genre.slice(1), a.editorial_topic_label].filter(Boolean).join(' · ') : a.geography_label;
       h.push('<p style="margin:18px 0 4px;font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(label) + '</p>' +
-        '<h3 style="margin:0 0 6px;color:#000;font-size:19px;line-height:1.3"><a href="' + url + '" style="color:#000;text-decoration:none">' + escape(a.headline) + '</a></h3>' +
+        '<h3 style="margin:0 0 6px;color:#000;font-size:19px;line-height:1.3"><a href="' + url + '" style="color:#000000 !important;text-decoration:none"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a></h3>' +
         '<p style="margin:0 0 6px;line-height:1.5">' + escape(a.teaser) + '</p><p style="margin:0"><a href="' + url + '" style="' + link + '">Read more</a></p>');
     }
   }
