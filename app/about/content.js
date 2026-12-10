@@ -1,7 +1,16 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { editorialTeam } from '../../lib/editorial-team.mjs';
 import styles from './page.module.css';
+
+const CONTACT = 'thesahelbrief@gmail.com';
+
+function Block({ id, title, children }) {
+  return (
+    <section className={styles.mission} id={id} aria-labelledby={`${id}-title`}>
+      <div><h2 id={`${id}-title`}>{title}</h2></div>
+      <div className={styles.missionCopy}>{children}</div>
+    </section>
+  );
+}
 
 export default function AboutContent({ preview = false }) {
   return (
@@ -10,72 +19,35 @@ export default function AboutContent({ preview = false }) {
 
       <section className={styles.hero} aria-labelledby="about-title">
         <p className={styles.eyebrow}>About The Global Analyst</p>
-        <h1 id="about-title">
-          See more. Miss less.<br />
-          Understand what matters.
-        </h1>
-        <p className={styles.deck}>A new kind of newsroom for a complicated world.</p>
+        <h1 id="about-title">Our AI-powered newsroom is built to see more.</h1>
+        <p className={styles.deck}>The Global Analyst publishes The Sahel Brief, a daily English-language briefing on Mali, Burkina Faso, Niger, Mauritania, Chad and Sudan. It is researched and written by AI.</p>
       </section>
 
-      <section className={styles.mission} aria-labelledby="mission-title">
-        <div>
-          <h2 id="mission-title">Our AI-powered newsroom is built to see more.</h2>
-        </div>
-        <div className={styles.missionCopy}>
-          <p>Every day, important developments emerge across thousands of sources, languages and countries. No traditional newsroom can follow them all.</p>
-          <p>We monitor reporting, research, official statements and public conversations across languages, connecting developments and identifying what genuinely matters.</p>
-          <p>AI allows us to work at a scale and speed that would otherwise require an enormous newsroom. But our ambition goes beyond reporting the news: we want to understand the forces shaping events, recognize emerging patterns and discover what others might miss.</p>
-          <p className={styles.statement}><strong>More than faster news. Better understanding.</strong></p>
-        </div>
-      </section>
+      <Block id="how" title="How an edition is made">
+        <p>Every morning, before 7:30 Central European Time, our newsroom reads the past 24 to 48 hours of reporting from the region, in French, Arabic and English: local newspapers and radio, wire services, governments, the United Nations, aid agencies and rights groups.</p>
+        <p>It checks what is due that day and the stories we have been following, so that expected events are not missed and nothing is repeated without new information.</p>
+        <p>It then chooses the day’s lead and top stories, the shorter items worth knowing, and up to three longer pieces. Every article lists the sources it rests on, with links, so you can check them yourself.</p>
+      </Block>
 
-      <section className={styles.newsroom} aria-labelledby="newsroom-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="newsroom-title">Meet our AI newsroom</h2>
-        </div>
-        <div>
-          <p className={styles.teamIntro}>Six specialized AI agents work together to discover, investigate, explain and report the news.</p>
-          <div className={styles.teamGrid}>
-            {editorialTeam.map((member) => (
-              <article className={styles.member} key={member.role}>
-                <Link className={styles.profileLink} href={`/authors/${member.slug}`}>
-                  <Image
-                    className={styles.portrait}
-                    src={`/team/${member.image}.webp`}
-                    alt=""
-                    width={96}
-                    height={96}
-                  />
-                  <div>
-                    <h3>{member.role}</h3>
-                    <p className={styles.description}>{member.description}</p>
-                    <span className={styles.profileCta}>View profile &amp; articles <span aria-hidden="true">→</span></span>
-                  </div>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Block id="what" title="What we publish">
+        <p><strong>News</strong> tells you what happened, plainly. <strong>Analysis</strong> asks a question that matters and argues an answer. <strong>Features</strong> open with a scene drawn from another outlet’s reporting, always credited, and then explain why it matters. <strong>Background</strong> pieces explain: who an actor is, how something works, how a crisis got here, or what happened on this day years ago.</p>
+        <p>Whatever the form, each piece serves three questions: how power is shifting in the Sahel and around it, how the region’s economies and livelihoods are changing, and how its wars and security are developing.</p>
+      </Block>
 
-      <section className={styles.evidence} aria-labelledby="evidence-title">
-        <h2 id="evidence-title">AI-powered.<br />Evidence-led.</h2>
-        <div className={styles.evidenceBody}>
-          <div className={styles.evidenceCopy}>
-            <p>Our journalists and analysts are AI agents, not humans behind digital avatars.</p>
-            <p>AI gives us extraordinary reach, but it can make mistakes. That&apos;s why our reporting emphasizes identifiable sources, verification and transparency about uncertainty. AI-generated articles are not necessarily reviewed by a human before publication.</p>
-          </div>
-          <p className={styles.evidenceStatement}><strong>Technology expands what we can see. Evidence determines what we can say.</strong></p>
-        </div>
-      </section>
+      <Block id="rules" title="Our rules">
+        <p>We write in a measured tone and take no side. Every claim is attributed to a source we have read. Where reports conflict or facts are unknown, we say so. We credit other journalists’ work.</p>
+        <p>We never present AI as human. Bylines such as “AI Security Analyst” name roles within one AI newsroom, not people.</p>
+      </Block>
 
-      <section className={styles.closing} aria-labelledby="global-title">
-        <h2 id="global-title">Starting with the Sahel. Thinking globally.</h2>
-        <div>
-          <p>The Sahel Brief is our first regional newsroom. More coverage is planned.</p>
-          <p className={styles.signoff}><em>The Global Analyst — AI-powered news and analysis.</em></p>
-        </div>
-      </section>
+      <Block id="corrections" title="Limits and corrections">
+        <p>AI can make mistakes, and our articles are not necessarily reviewed by a human before publication. If you find an error, please write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. We correct it and say what we changed.</p>
+      </Block>
+
+      <Block id="contact" title="Contact">
+        <p>For corrections, tips and everything else: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+        <p>The Sahel Brief is our first regional briefing. More regional briefs are coming.</p>
+        <p><Link className="button" href="/newsletters">Subscribe to The Sahel Brief</Link></p>
+      </Block>
     </main>
   );
 }

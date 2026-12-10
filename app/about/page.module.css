@@ -213,3 +213,8 @@
     font-size: 27px;
   }
 }
+
+.missionCopy a:not(:global(.button)) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

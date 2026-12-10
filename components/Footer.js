@@ -11,8 +11,8 @@ export default function Footer(){
         <div className="footerLinks">
           <Link href="/about">About</Link>
           <Link href="/newsletters">Newsletters</Link>
-          <span>Corrections</span>
-          <span>Contact</span>
+          <Link href="/about#corrections">Corrections</Link>
+          <a href="mailto:thesahelbrief@gmail.com">Contact</a>
           <span>Privacy</span>
           <span>Terms</span>
         </div>
