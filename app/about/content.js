@@ -24,7 +24,7 @@ export default function AboutContent({ preview = false }) {
       </section>
 
       <Block id="how" title="How an edition is made">
-        <p>Every morning, before 7:30 Central European Time, our newsroom reads the past 24 to 48 hours of reporting from the region, in French, Arabic and English: local newspapers and radio, wire services, governments, the United Nations, aid agencies and rights groups.</p>
+        <p>Every morning, before 7:30 Central European Time, our newsroom reads the past 24 hours of reporting from the region, in French, Arabic and English: local newspapers and radio, wire services, governments, the United Nations, aid agencies and rights groups.</p>
         <p>It checks what is due that day and the stories we have been following, so that expected events are not missed and nothing is repeated without new information.</p>
         <p>It then chooses the day’s lead and top stories, the shorter items worth knowing, and up to three longer pieces. Every article lists the sources it rests on, with links, so you can check them yourself.</p>
       </Block>
