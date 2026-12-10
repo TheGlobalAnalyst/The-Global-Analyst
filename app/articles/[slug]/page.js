@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import StoryMeta from '../../../components/StoryMeta';
+import SubscribeForm from '../../../components/SubscribeForm';
 import { getArticleBySlug, getPublicListings } from '../../../lib/publication-source';
 
 export const dynamic = 'force-dynamic';
@@ -57,7 +58,7 @@ export default async function ArticlePage({params}){
           <div className="kicker">The Sahel Brief</div>
           <h2 style={{fontFamily:"Georgia,serif",fontSize:"30px",margin:"5px 0 8px"}}>Get the daily briefing</h2>
           <p>{story.newsletter_cta || 'Follow the most important developments across the Sahel each morning.'}</p>
-          <Link className="button" href="/newsletters">Subscribe</Link>
+          <SubscribeForm id="article-email"/>
         </section>
 
         {related.length > 0 && (

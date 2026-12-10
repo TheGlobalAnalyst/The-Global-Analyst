@@ -2,6 +2,7 @@ import {storyLabel, editorialTopicLabel} from '../lib/story-presentation.mjs';
 import Link from 'next/link';
 import StoryMeta from '../components/StoryMeta';
 import { getHomepageData } from '../lib/publication-source';
+import SubscribeForm from '../components/SubscribeForm';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +63,7 @@ export default async function Home(){
             <h2>The Sahel Brief</h2>
             <p>Start the day knowing what changed across the Sahel. Broad multilingual monitoring, regional context and verification bring the developments worth your attention into focus.</p>
           </div>
-          <Link href="/newsletters" className="newsletterButton">Explore newsletters →</Link>
+          <SubscribeForm tone="red" id="band-email"/>
         </div>
       </section>
 

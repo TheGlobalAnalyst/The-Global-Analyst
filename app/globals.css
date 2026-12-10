@@ -126,3 +126,12 @@ a{color:inherit;text-decoration:none}
 .listingPage{padding-top:34px;border-bottom:0}
 .navShort{display:none}
 
+
+/* Sign-up form inside the red newsletter band */
+.newsletterInner .signupForm{margin-top:0}
+.signupForm.onRed>label{color:white}
+.signupForm.onRed .signupFields input{border-color:white}
+.signupForm.onRed .signupFields .button{background:white;color:var(--red)}
+.signupForm.onRed .signupNote{color:rgba(255,255,255,.85)}
+.signupForm.onRed .signupError{color:white;font-weight:700}
+.signupSuccess.onRed{background:white;color:var(--ink)}

@@ -2,7 +2,7 @@
 
 import {useRef, useState} from 'react';
 
-export default function SubscribeForm() {
+export default function SubscribeForm({ tone = 'light', id = 'sahel-email' }) {
   const busy = useRef(false);
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
@@ -28,27 +28,27 @@ export default function SubscribeForm() {
     } finally { busy.current = false; }
   }
   if (state === 'success') {
-    return <div className="signupSuccess" role="status" tabIndex={-1}>
+    return <div className={`signupSuccess${tone === 'red' ? ' onRed' : ''}`} role="status" tabIndex={-1}>
       <h3>Check your inbox</h3>
       <p>We’ve requested a confirmation email. Follow the link in it to confirm your subscription to The Sahel Brief.</p>
       <p>If it hasn’t arrived, check your spam folder. You can keep reading while you wait.</p>
     </div>;
   }
-  return <form className="signupForm" onSubmit={submit} aria-busy={state === 'submitting'}>
-    <label htmlFor="sahel-email">Email address</label>
+  return <form className={`signupForm${tone === 'red' ? ' onRed' : ''}`} onSubmit={submit} aria-busy={state === 'submitting'}>
+    <label htmlFor={id}>Email address</label>
     <div className="signupFields">
-      <input id="sahel-email" name="email" type="email" autoComplete="email" maxLength={254}
-        placeholder="you@example.com" required disabled={state === 'submitting'} aria-describedby="signup-note signup-error"/>
+      <input id={id} name="email" type="email" autoComplete="email" maxLength={254}
+        placeholder="you@example.com" required disabled={state === 'submitting'} aria-describedby={`${id}-note ${id}-error`}/>
       <button className="button" type="submit" disabled={state === 'submitting'}>
         {state === 'submitting' ? 'Subscribing…' : 'Subscribe'}
       </button>
     </div>
     <div className="signupTrap" aria-hidden="true">
-      <label htmlFor="signup-website">Leave this field empty</label>
-      <input id="signup-website" name="website" type="text" tabIndex={-1} autoComplete="off"/>
+      <label htmlFor={`${id}-website`}>Leave this field empty</label>
+      <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off"/>
     </div>
-    <p id="signup-note" className="signupNote">Confirm by email to subscribe. Unsubscribe at any time.</p>
-    <p id="signup-error" role="alert" className="signupError">{error}</p>
+    <p id={`${id}-note`} className="signupNote">Confirm by email to subscribe. Unsubscribe at any time.</p>
+    <p id={`${id}-error`} role="alert" className="signupError">{error}</p>
     <noscript>Please enable JavaScript to use this subscription form.</noscript>
   </form>;
 }

@@ -8,13 +8,13 @@ export default function Newsletters(){
       <section className="pageHero">
         <div className="kicker">Email briefings</div>
         <h1>Newsletters</h1>
-        <p>Start with what changed, why it matters and where the evidence leads. Our briefings draw on broad monitoring, verification and the context of earlier developments.</p>
+        <p>Every morning, what changed, why it matters and where the evidence leads, with every source linked.</p>
       </section>
       <section className="newsletterCards">
         <article className="newsletterCard">
           <div className="kicker">Daily · Sahel</div>
           <h2>The Sahel Brief</h2>
-          <p>A clear daily briefing on Mali, Niger, Burkina Faso, Mauritania, Chad and the wider Sahel. See the developments worth your attention, the context behind them and our strongest reporting.</p>
+          <p>A daily briefing on Mali, Burkina Faso, Niger, Mauritania, Chad and Sudan, in your inbox before 7:30 Central European Time: the day’s top stories, the shorter items worth knowing, and our analysis, features and background.</p>
           <SubscribeForm/>
         </article>
         <article className="newsletterCard" style={{opacity:.48}}>
