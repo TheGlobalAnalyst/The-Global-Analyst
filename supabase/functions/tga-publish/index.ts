@@ -10,7 +10,7 @@
 // tga_send_newsletter, tga_create_social_drafts.
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.2';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -85,7 +85,8 @@ async function publishEdition(p: any) {
     .eq('edition_date', p.edition_date).eq('input_sha256', hash).limit(1);
   if (existing?.length) return { ...(existing[0].outcome as object), replay: true };
 
-  const { data: current } = await db.from('articles').select('slug,editorial_order').eq('edition_date', p.edition_date).order('editorial_order');
+  // Only Claude's own articles for this date are replaced; imported editions stay untouched.
+  const { data: current } = await db.from('articles').select('slug,editorial_order').eq('edition_date', p.edition_date).eq('origin', 'claude').order('editorial_order');
   const now = new Date().toISOString();
   const used = new Set<string>();
   const rows = p.articles.map((a: any, i: number) => {
@@ -123,7 +124,7 @@ async function publishEdition(p: any) {
 
 async function verifyEdition(p: any) {
   must(isDate(p?.edition_date), 'edition_date');
-  const { data } = await db.from('articles').select('slug,headline').eq('edition_date', p.edition_date).eq('status', 'published').order('editorial_order');
+  const { data } = await db.from('articles').select('slug,headline').eq('edition_date', p.edition_date).eq('status', 'published').eq('origin', 'claude').order('editorial_order');
   must(data?.length, 'not_found', 'no published articles for that date');
   const results = [];
   for (const a of data!) {
@@ -191,11 +192,11 @@ async function sendNewsletter(p: any) {
   const { data: ed } = await db.from('editions').select('*').eq('edition_date', p.edition_date).maybeSingle();
   must(ed?.status === 'published', 'edition_not_published');
   if (ed!.newsletter_sent_at) return { status: 'already_sent', sent_at: ed!.newsletter_sent_at, provider_id: ed!.newsletter_provider_id, recipient: OWNER };
-  const { data: arts } = await db.from('articles').select('*').eq('edition_date', p.edition_date).eq('status', 'published').order('editorial_order');
+  const { data: arts } = await db.from('articles').select('*').eq('edition_date', p.edition_date).eq('status', 'published').eq('origin', 'claude').order('editorial_order');
   must(arts?.length, 'no_articles');
   const subject = arts![0].headline;
   const draft = await buttondown('/emails', 'POST', { subject, body: '<!-- buttondown-editor-mode: fancy -->\n' + newsletterHtml(p.edition_date, arts!),
-    template: 'naked', status: 'draft', archival_mode: 'disabled', publish_date: null, should_trigger_pay_per_email_billing: false,
+    status: 'draft', archival_mode: 'disabled', publish_date: null, should_trigger_pay_per_email_billing: false,
     metadata: { delivery_mode: 'tga_publish_owner_only', edition_date: p.edition_date } });
   must(typeof draft.id === 'string', 'buttondown_no_id');
   await buttondown(`/emails/${encodeURIComponent(draft.id)}/send-draft`, 'POST', { recipients: [OWNER] });
