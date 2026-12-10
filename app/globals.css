@@ -108,8 +108,8 @@ a{color:inherit;text-decoration:none}
 .meta .byline strong{color:var(--ink)}
 .articleMeta .meta{font-size:14px}
 /* Standfirst: set apart from the body as a lead-in */
-.article .standfirst{font-size:25px;line-height:1.4;color:var(--ink);font-style:italic;border-left:3px solid var(--red);padding-left:18px;margin:0 0 28px}
-@media(max-width:760px){.article .standfirst{font-size:21px;padding-left:14px}}
+.article .standfirst{font-size:25px;line-height:1.4;color:var(--ink);font-style:italic;margin:0 0 28px}
+@media(max-width:760px){.article .standfirst{font-size:21px}}
 .newsList{list-style:none;margin:0;padding:0;columns:2;column-gap:34px}
 .newsList li{break-inside:avoid;padding:11px 0;border-top:1px solid var(--line);font-family:Georgia,Times New Roman,serif;font-size:19px;font-weight:700;line-height:1.3}
 .listPlace{display:block;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--red);margin-bottom:3px}
