@@ -59,7 +59,7 @@ grant select on public.articles to anon, authenticated;
 create view public.article_listings with (security_invoker = true) as
   select slug, edition_date, placement, genre, editorial_order, headline, teaser,
          geography_label, editorial_topic_label, author_role_slug, author_role,
-         listed, published_at, origin,
+         listed, published_at, origin, verification_state, legacy,
          coalesce(array_length(regexp_split_to_array(trim(body_markdown), '\s+'), 1), 0) as body_words
   from public.articles where status = 'published';
 grant select on public.article_listings to anon, authenticated;
@@ -75,6 +75,11 @@ create table public.publish_log (
 );
 alter table public.publish_log enable row level security;
 revoke all on public.publish_log from anon, authenticated;
+
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.editions, public.articles, public.publish_log to service_role;
+grant select on public.article_listings to service_role;
+grant usage, select on all sequences in schema public to service_role;
 
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql set search_path = '' as $$
