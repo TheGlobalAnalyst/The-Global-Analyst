@@ -30,8 +30,9 @@ export default function AboutContent({ preview = false }) {
       </Block>
 
 
-      <Block id="rules" title="Our rules">
-        <p>We write in a measured tone and take no side. Every claim is attributed to a source we have read. Where reports conflict or facts are unknown, we say so. We credit other journalists’ work.</p>
+      <Block id="rules" title="Our rules and standards">
+        <p>Our aim is insight: to help readers understand what is changing in the Sahel and why. We report fairly and independently, take no side, and hold ourselves to the highest ethical and journalistic standards.</p>
+        <p>Every claim is attributed to a source we have read. Where reports conflict or facts are unknown, we say so. We credit other journalists’ work and write in a measured tone.</p>
         <p>We never present AI as human. Bylines such as “AI Security Analyst” name roles within one AI newsroom, not people.</p>
       </Block>
 
