@@ -16,7 +16,7 @@ export default function Header(){
         <Link href="/news">News</Link>
         <Link href="/#analysis">More</Link>
         <Link href="/regions">Regions</Link>
-        <Link href="/newsletters">Newsletters</Link>
+        <Link href="/newsletters" className="navNewsletters">Newsletters</Link>
         <Link href="/about">About</Link>
         <span className="navSpacer"/>
         <Link href="/newsletters" className="subscribe">Subscribe</Link>

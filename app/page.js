@@ -5,8 +5,10 @@ import { getHomepageData } from '../lib/publication-source';
 
 export const dynamic = 'force-dynamic';
 
+const place = story => story.geography_label || story.countries?.[0] || 'Sahel';
+
 export default async function Home(){
-  const {featured, latestNews, analysis} = await getHomepageData();
+  const {featured, topNews, moreNews, analysis, countries} = await getHomepageData();
 
   return (
     <main>
@@ -21,13 +23,29 @@ export default async function Home(){
         </section>
       )}
 
+      {analysis.length > 0 && <section className="section" id="analysis">
+        <div className="container">
+          <div className="sectionHeader"><h2 className="sectionTitle">More</h2></div>
+          <div className="analysisGrid">
+            {analysis.map(story => (
+              <article className="analysisCard" key={story.canonical_key}>
+                <div className="kicker">{[story.website_section, editorialTopicLabel(story)].filter(Boolean).join(' · ')}</div>
+                <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
+                <p>{story.teaser}</p>
+                <StoryMeta story={story}/>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>}
+
       <section className="section" id="news">
         <div className="container">
-          <div className="sectionHeader"><h2 className="sectionTitle">Latest News</h2><Link href="/news">All news →</Link></div>
+          <div className="sectionHeader"><h2 className="sectionTitle">Top News</h2><Link href="/news">All news →</Link></div>
           <div className="storyGrid">
-            {latestNews.map(story => (
+            {topNews.map(story => (
               <article className="storyCard" key={story.canonical_key}>
-                <div className="kicker">{editorialTopicLabel(story) || story.countries?.[0] || 'News'}</div>
+                <div className="kicker">{editorialTopicLabel(story) || place(story)}</div>
                 <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
                 <p>{story.teaser}</p>
                 <StoryMeta story={story}/>
@@ -48,21 +66,38 @@ export default async function Home(){
         </div>
       </section>
 
-      {analysis.length > 0 && <section className="section" id="analysis">
+      {moreNews.length > 0 && <section className="section">
         <div className="container">
-          <div className="sectionHeader"><h2 className="sectionTitle">More</h2></div>
-          <div className="analysisGrid">
-            {analysis.map(story => (
-              <article className="analysisCard" key={story.canonical_key}>
-                <div className="kicker">{[story.website_section, editorialTopicLabel(story)].filter(Boolean).join(' · ')}</div>
-                <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
-                <p>{story.teaser}</p>
-                <StoryMeta story={story}/>
-              </article>
+          <div className="sectionHeader"><h2 className="sectionTitle">More News</h2><Link href="/news">All news →</Link></div>
+          <ul className="newsList">
+            {moreNews.map(story => (
+              <li key={story.canonical_key}>
+                <span className="listPlace">{place(story)}</span>
+                <Link href={`/articles/${story.slug}`}>{story.headline}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>}
+
+      <section className="section" id="countries">
+        <div className="container">
+          <div className="sectionHeader"><h2 className="sectionTitle">By country</h2></div>
+          <div className="countryGrid">
+            {countries.map(c => (
+              <div className="countryBlock" key={c.slug}>
+                <h3><Link href={`/countries/${c.slug}`}>{c.name}</Link></h3>
+                <ul>
+                  {c.stories.map(story => (
+                    <li key={story.canonical_key}><Link href={`/articles/${story.slug}`}>{story.headline}</Link></li>
+                  ))}
+                </ul>
+                <Link className="countryMore" href={`/countries/${c.slug}`}>All {c.name} coverage →</Link>
+              </div>
             ))}
           </div>
         </div>
-      </section>}
+      </section>
 
       <div className="aiBand">
         <div className="container"><strong>See more. Miss less. Understand what matters.</strong> Our newsroom monitors reporting across languages and sources, checks important claims, and connects new developments to the context readers need.</div>

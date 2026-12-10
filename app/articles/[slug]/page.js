@@ -33,8 +33,7 @@ export default async function ArticlePage({params}){
   return (
     <main className="container">
       <article className="article" data-content-sha256={story.content_sha256 || undefined}>
-        <div className="kicker">{storyLabel(story)}</div>
-        {story.genre && <div className="articleGenre">{story.website_section}</div>}
+        <div className="kicker">{[story.website_section && story.website_section !== 'News' ? story.website_section : '', storyLabel(story)].filter(Boolean).join(' · ')}</div>
         <h1>{story.headline}</h1>
         <p className="standfirst">{story.teaser}</p>
         <div className="articleMeta"><StoryMeta story={story}/></div>
