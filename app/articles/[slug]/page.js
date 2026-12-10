@@ -1,4 +1,4 @@
-import {storyLabel,AI_DISCLOSURE} from '../../../lib/story-presentation.mjs';
+import {kickerLabel,AI_DISCLOSURE} from '../../../lib/story-presentation.mjs';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
@@ -34,7 +34,7 @@ export default async function ArticlePage({params}){
   return (
     <main className="container">
       <article className="article" data-content-sha256={story.content_sha256 || undefined}>
-        <div className="kicker">{[story.website_section && story.website_section !== 'News' ? story.website_section : '', storyLabel(story)].filter(Boolean).join(' · ')}</div>
+        <div className="kicker">{kickerLabel(story)}</div>
         <h1>{story.headline}</h1>
         <p className="standfirst">{story.teaser}</p>
         <div className="articleMeta"><StoryMeta story={story}/></div>

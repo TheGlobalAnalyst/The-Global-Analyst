@@ -30,7 +30,7 @@ export default async function Home(){
           <div className="analysisGrid">
             {analysis.map(story => (
               <article className="analysisCard" key={story.canonical_key}>
-                <div className="kicker">{[story.website_section, editorialTopicLabel(story)].filter(Boolean).join(' · ')}</div>
+                <div className="kicker">{story.website_section}</div>
                 <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
                 <p>{story.teaser}</p>
                 <StoryMeta story={story}/>

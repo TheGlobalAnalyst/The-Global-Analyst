@@ -1,4 +1,3 @@
-import {editorialTopicLabel} from '../../lib/story-presentation.mjs';
 import Link from 'next/link';
 import StoryMeta from '../../components/StoryMeta';
 import { getAnalysisArchive } from '../../lib/publication-source';
@@ -22,7 +21,7 @@ export default async function AnalysisArchive({ searchParams }) {
           <div className="storyGrid">
             {articles.map(story => (
               <article className="storyCard" key={story.id || story.canonical_key}>
-                <div className="kicker">{[story.website_section, editorialTopicLabel(story)].filter(Boolean).join(' · ')}</div>
+                <div className="kicker">{story.website_section}</div>
                 <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
                 <p>{story.teaser}</p>
                 <StoryMeta story={story}/>

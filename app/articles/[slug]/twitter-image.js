@@ -11,5 +11,5 @@ export default async function Image({ params }) {
   const story = await getArticleBySlug(slug).catch(() => null);
   if (!story) return ogCard({});
   const form = story.website_section && story.website_section !== 'News' ? story.website_section : '';
-  return ogCard({ kicker: [form, storyLabel(story)].filter(Boolean).join(' · '), title: story.headline });
+  return ogCard({ kicker: form || storyLabel(story), title: story.headline });
 }

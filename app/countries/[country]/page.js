@@ -27,7 +27,7 @@ export default async function CountryPage({params}){
         {data.stories.length === 0 && <p>No articles yet.</p>}
         {data.stories.map(story => (
           <article className="storyCard" key={story.canonical_key}>
-            <div className="kicker">{[story.website_section !== 'News' ? story.website_section : '', editorialTopicLabel(story)].filter(Boolean).join(' · ') || data.country.name}</div>
+            <div className="kicker">{(story.website_section !== 'News' ? story.website_section : editorialTopicLabel(story)) || data.country.name}</div>
             <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
             <p>{story.teaser}</p>
             <StoryMeta story={story}/>
