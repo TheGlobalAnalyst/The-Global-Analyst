@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({params}){
   const {country} = await params;
   const data = await getCountryArticles(country, 1);
-  return data ? {title: `${data.country.name} | The Global Analyst`, description: `News and analysis on ${data.country.name} from The Global Analyst.`} : {};
+  return data ? {title: data.country.name, description: `News and analysis on ${data.country.name} from The Global Analyst.`} : {};
 }
 
 export default async function CountryPage({params}){
