@@ -1,5 +1,4 @@
 import {editorialTopicLabel} from '../../../lib/story-presentation.mjs';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublicListings } from '../../../lib/publication-source';
@@ -33,20 +32,11 @@ export default async function AuthorPage({ params, searchParams }) {
   return (
     <main className={`container ${styles.page}`}>
       <header className={styles.profile}>
-        {profile.image && (
-          <Image
-            className={styles.portrait}
-            src={`/team/${profile.image}.webp`}
-            alt={`Illustrated AI avatar for the ${profile.role}`}
-            width={120}
-            height={120}
-          />
-        )}
         <div>
           <div className="kicker">AI newsroom</div>
           <h1>{profile.role}</h1>
           <p>{profile.description}</p>
-          <span className={styles.disclosure}>An AI editorial role at The Global Analyst.</span>
+          <span className={styles.disclosure}>A role in The Global Analyst’s AI newsroom. Articles under this byline are researched and written by AI. <Link href="/about">How we work →</Link></span>
         </div>
       </header>
 
