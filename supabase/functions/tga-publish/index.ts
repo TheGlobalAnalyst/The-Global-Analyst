@@ -7,10 +7,12 @@
 // function's secrets and never reach the model.
 //
 // Tools: tga_status, tga_publish_edition, tga_verify_edition, tga_withdraw,
-// tga_send_newsletter, tga_create_social_drafts.
+// tga_send_newsletter, tga_create_social_drafts, and the weighted memory:
+// tga_memory_briefing, tga_memory_save, tga_memory_recall.
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
+import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -35,6 +37,8 @@ const isDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.te
 const httpsUrl = (u: unknown) => { try { const x = new URL(String(u)); return x.protocol === 'https:' && !x.username && !x.password; } catch { return false; } };
 const slugify = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').slice(0, 10).join('-').slice(0, 80).replace(/-+$/, '');
+const berlinToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const ctx = () => ({ db, must, berlinToday });
 const log = (action: string, edition_date: string | null, input_sha256: string | null, outcome: unknown) =>
   db.from('publish_log').insert({ action, edition_date, input_sha256, outcome });
 
@@ -242,6 +246,12 @@ const TOOLS: [string, string, unknown, (a: any) => Promise<unknown>][] = [
     { type: 'object', required: ['edition_date'], properties: { edition_date: { type: 'string' } } }, sendNewsletter],
   ['tga_create_social_drafts', 'Save LinkedIn/X posts as Buffer drafts. Never posts or schedules.',
     { type: 'object', required: ['posts'], properties: { edition_date: { type: 'string' }, posts: { type: 'array', items: { type: 'object', required: ['service', 'text'], properties: { service: { enum: ['linkedin', 'twitter'] }, text: { type: 'string' } } } } } }, socialDrafts],
+  ['tga_memory_briefing', 'The newsroom memory for today, at a fixed size: landmarks, country state of play, calendar, theses and follow-ups, the last 14 days of headlines, then running stories, events and actors by weight and recency, the story bank, and fading items. Read it at the start of every run.',
+    MEMORY_TOOLS_SCHEMA.briefing, (a: any) => briefing(ctx(), a)],
+  ['tga_memory_save', 'Create, update or reinforce memory items (max 80 per call). Mentioning an existing id reinforces it (resets its clock). Weights: ' + WEIGHT_RUBRIC,
+    MEMORY_TOOLS_SCHEMA.save, (a: any) => memorySave(ctx(), a)],
+  ['tga_memory_recall', 'Search the whole memory, including faded items, by id, keyword, country or kind. Returns full detail and whether each item is still present.',
+    MEMORY_TOOLS_SCHEMA.recall, (a: any) => recall(ctx(), a)],
 ];
 
 async function safeEqual(a: string, b: string) { return (await sha256(a)) === (await sha256(b)); }
