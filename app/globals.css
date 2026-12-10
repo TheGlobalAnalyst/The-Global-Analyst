@@ -124,3 +124,5 @@ a{color:inherit;text-decoration:none}
 
 /* Listing pages start straight with the stories */
 .listingPage{padding-top:34px;border-bottom:0}
+.navShort{display:none}
+@media(max-width:760px){.navLong{display:none}.navShort{display:inline}}
