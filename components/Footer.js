@@ -14,7 +14,7 @@ export default function Footer(){
           <Link href="/about#corrections">Corrections</Link>
           <a href="mailto:thesahelbrief@gmail.com">Contact</a>
           <Link href="/privacy">Privacy</Link>
-          <span>Terms</span>
+          <Link href="/legal">Copyright &amp; disclaimer</Link>
         </div>
       </div>
     </footer>
