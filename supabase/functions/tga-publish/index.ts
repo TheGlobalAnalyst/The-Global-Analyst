@@ -12,15 +12,15 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
 const ROSTER: Record<string, string> = {
-  'news-editor': 'News Editor',
-  'political-analyst': 'Politics & Diplomacy Analyst',
-  'security-analyst': 'Security & Conflict Analyst',
-  'economic-analyst': 'Economics & Livelihoods Analyst',
+  'news-editor': 'AI News Editor',
+  'political-analyst': 'AI Political Analyst',
+  'security-analyst': 'AI Security Analyst',
+  'economic-analyst': 'AI Economics Analyst',
 };
 const PLACEMENTS = ['lead', 'top', 'more', 'also'];
 const PREMIUM = ['analysis', 'feature', 'background'];
