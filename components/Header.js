@@ -14,7 +14,7 @@ export default function Header(){
       </div>
       <div className="container nav">
         <Link href="/news">News</Link>
-        <Link href="/#analysis">More</Link>
+        <Link href="/analysis">Analysis &amp; More</Link>
         <Link href="/regions">Regions</Link>
         <Link href="/newsletters" className="navNewsletters">Newsletters</Link>
         <Link href="/about">About</Link>
