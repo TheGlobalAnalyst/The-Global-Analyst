@@ -16,7 +16,10 @@ export const WEIGHT_RUBRIC =
   'Re-mentioning an item reinforces it; raise its weight when a story grows.';
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
-export const present = (m: any, today: string) => m.weight === 5 || daysBetween(m.last_reinforced, today) <= RETENTION[m.weight];
+// Open items with a due date (calendar, theses, follow-ups) stay present until
+// two weeks past that date, however light they are.
+export const present = (m: any, today: string) => m.weight === 5 || daysBetween(m.last_reinforced, today) <= RETENTION[m.weight]
+  || (m.status === 'open' && !!m.due_date && daysBetween(m.due_date, today) <= 14);
 const fmtDate = (d?: string | null) => d || 'undated';
 const where = (m: any) => (m.countries?.length ? m.countries.join(', ') : 'Region');
 const slugify = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -42,15 +45,26 @@ export async function briefing(ctx: Ctx, p: any) {
   const byPriority = (a: any, b: any) => b.weight - a.weight || String(b.last_reinforced).localeCompare(String(a.last_reinforced));
   const live = mems.filter(m => present(m, today));
   const faded = mems.filter(m => !present(m, today));
-  const line = (m: any) => `- [w${m.weight}] ${where(m)} · ${fmtDate(m.event_date)} · ${m.title}: ${m.gist} (id ${m.id})`;
+  // Say each thing once: drop a gist that merely repeats the title, and show
+  // the detail instead of the gist when the detail already begins with it.
+  const stem = (s: string) => String(s || '').replace(/[…\s]+$/, '').trim();
+  const body = (m: any, withDetail = false) => {
+    const t = stem(m.title), g = stem(m.gist);
+    let s = g && g !== t && !g.startsWith(t) ? `${m.title}: ${m.gist}` : (g.startsWith(t) && g !== t ? m.gist : m.title);
+    if (withDetail && m.detail) s = stem(m.detail).startsWith(g.slice(0, 120)) ? `${m.title}: ${m.detail}` : `${s}\n${m.detail}`;
+    return s.replace(/\n/g, '\n  ');
+  };
+  const line = (m: any, withDetail = false) => `- [w${m.weight}] ${where(m)} · ${fmtDate(m.event_date)} · ${body(m, withDetail)} (id ${m.id})`;
+  const shown = new Set<string>();
 
   add(`# Memory briefing for ${today}`);
   add(`Present items: ${live.length}. Faded items (recallable with tga_memory_recall): ${faded.length}.`);
 
-  // 1. Landmarks never fade.
-  const landmarks = mems.filter(m => m.weight === 5 && ['event', 'story', 'actor'].includes(m.kind)).sort((a, b) => String(b.event_date || '').localeCompare(String(a.event_date || '')));
+  // 1. Landmark events never fade. (Weight-5 stories and actors also never
+  //    fade; they lead their own sections below.)
+  const landmarks = mems.filter(m => m.weight === 5 && m.kind === 'event').sort((a, b) => String(b.event_date || '').localeCompare(String(a.event_date || '')));
   add(`\n## Landmarks (never forget)`);
-  landmarks.forEach(m => add(line(m)));
+  landmarks.forEach(m => { add(line(m)); shown.add(m.id); });
 
   // 2. Country state of play.
   add(`\n## Countries: state of play`);
@@ -62,18 +76,31 @@ export async function briefing(ctx: Ctx, p: any) {
   const open = mems.filter(m => m.status === 'open' && m.due_date);
   add(`\n## Calendar: next 30 days`);
   open.filter(m => m.kind === 'calendar' && m.due_date >= back && m.due_date <= horizon).sort((a, b) => a.due_date.localeCompare(b.due_date))
-    .forEach(m => add(`- ${m.due_date} · ${where(m)} · ${m.title}: ${m.gist} (id ${m.id})`));
+    .forEach(m => add(`- ${m.due_date} · ${where(m)} · ${body(m)} (id ${m.id})`));
   const overdue = open.filter(m => m.kind === 'calendar' && m.due_date < back);
   if (overdue.length) add(`Past calendar items still open (record their outcome and close them): ${overdue.map(m => m.id).join(', ')}`);
   add(`\n## Theses to check`);
   open.filter(m => m.kind === 'thesis').sort((a, b) => a.due_date.localeCompare(b.due_date))
-    .forEach(m => add(`- check by ${m.due_date}${m.due_date <= today ? ' (DUE)' : ''} · ${m.title}: ${m.gist} (id ${m.id})`));
+    .forEach(m => add(`- check by ${m.due_date}${m.due_date <= today ? ' (DUE)' : ''} · ${m.gist} (id ${m.id})`));
   const follow = open.filter(m => !['calendar', 'thesis'].includes(m.kind) && m.due_date <= horizon).sort((a, b) => a.due_date.localeCompare(b.due_date));
-  if (follow.length) { add(`\n## Follow-ups due`); follow.forEach(m => add(`- ${m.due_date} · ${m.title}: ${m.gist} (id ${m.id})`)); }
+  if (follow.length) { add(`\n## Follow-ups due`); follow.forEach(m => { add(`- ${m.due_date} · ${body(m)} (id ${m.id})`); shown.add(m.id); }); }
 
-  // 4. What readers were told in the last 14 days.
-  add(`\n## Published in the last 14 days`);
-  (recent || []).forEach((r: any) => add(`- ${String(r.published_at).slice(0, 10)} · ${r.placement || r.genre} · ${r.geography_label} · ${r.headline}`));
+  // 4. What readers were told: one line per edition. Lead, top and analysis
+  //    slots for 14 days; the short "also" items only for the last 3 days.
+  add(`\n## Published in the last 14 days (avoid repeating; follow up where news moved)`);
+  const byDate = new Map<string, any[]>();
+  for (const r of recent || []) { const d = String(r.edition_date || r.published_at).slice(0, 10); if (!byDate.has(d)) byDate.set(d, []); byDate.get(d)!.push(r); }
+  const recentCut = new Date(Date.parse(today + 'T00:00:00Z') - 3 * 864e5).toISOString().slice(0, 10);
+  for (const [d, rows] of [...byDate.entries()].sort((a, b) => b[0].localeCompare(a[0]))) {
+    const seen = new Set<string>();
+    const pick = (p: string) => rows.filter(r => r.placement === p && !seen.has(r.headline) && seen.add(r.headline)).map(r => r.headline).join('; ');
+    const parts = [['Lead', pick('lead')], ['Top', pick('top')], ['Analysis', pick('more')], ['Also', d >= recentCut ? pick('also') : '']]
+      .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+    add(`- ${d} · ${parts.join(' | ')}`);
+  }
+
+  // Keep room for the story bank and fading items, which come last.
+  const reserve = Math.min(9000, Math.round(budget * 0.2));
 
   // 5. Running stories, then recent events and actors, by weight and recency;
   //    detail while there is room, then gist only, then title only.
@@ -87,10 +114,13 @@ export async function briefing(ctx: Ctx, p: any) {
     add(`\n## ${title}`);
     let shortened = 0;
     for (const m of list) {
-      const full = `${line(m)}${m.detail && m.kind === 'story' ? '\n  ' + m.detail.replace(/\n/g, '\n  ') : ''}`;
-      if (full.length < room() * 0.5) add(full);
-      else if (line(m).length < room() * 0.3) add(line(m));
-      else { shortened++; }
+      if (shown.has(m.id)) continue;
+      const free = room() - reserve;
+      const full = line(m, m.kind === 'story');
+      if (full.length < free * 0.5) add(full);
+      else if (line(m).length < free * 0.3) add(line(m));
+      else { shortened++; continue; }
+      shown.add(m.id);
     }
     if (shortened) add(`(+${shortened} more ${title.toLowerCase()} not shown for space; recall by country or keyword)`);
   }
@@ -99,7 +129,7 @@ export async function briefing(ctx: Ctx, p: any) {
   const bank = live.filter(m => ['backlog', 'idea'].includes(m.kind) && m.status === 'open').sort(byPriority);
   if (bank.length && room() > 2000) {
     add(`\n## Story bank (backlog and ideas)`);
-    for (const m of bank) { const s = `- [${m.kind}, w${m.weight}] ${m.title}: ${m.gist} (id ${m.id})`; if (s.length < room() - 500) add(s); }
+    for (const m of bank) { if (shown.has(m.id)) continue; const s = `- [${m.kind}, w${m.weight}] ${body(m)} (id ${m.id})`; if (s.length < room() - 500) add(s); }
   }
 
   // 7. Faded but recent enough to jog the memory.
