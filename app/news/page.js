@@ -16,18 +16,14 @@ export default async function NewsArchive({ searchParams }) {
 
   return (
     <main className="container">
-      <section className="pageHero">
-        <div className="kicker">Published reporting</div>
-        <h1>News</h1>
-        <p>Follow our latest reporting and browse earlier stories from the Sahel.</p>
-      </section>
-      <section className="section">
+      <section className="section listingPage">
+        <div className="sectionHeader"><h1 className="sectionTitle">News</h1>{page > 1 && <span className="meta">Page {page} of {lastPage}</span>}</div>
         {articles.length === 0 ? <p>No stories on this page.</p> : (
           <div className="storyGrid">
             {articles.map(story => (
               <article className="storyCard" key={story.id || story.canonical_key}>
                 <div className="kicker">{editorialTopicLabel(story) || story.countries?.[0] || 'News'}</div>
-                <h2><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h2>
+                <h3><Link href={`/articles/${story.slug}`}>{story.headline}</Link></h3>
                 <p>{story.teaser}</p>
                 <StoryMeta story={story}/>
               </article>

@@ -121,3 +121,6 @@ a{color:inherit;text-decoration:none}
 .countryMore{font-size:13px;font-weight:700;color:var(--red)}
 .newsList a:hover,.countryBlock a:hover,.storyCard h3 a:hover,.analysisCard h3 a:hover{text-decoration:underline}
 @media(max-width:760px){.newsList{columns:1}.countryGrid{grid-template-columns:1fr}.navNewsletters{display:none}.nav{gap:14px}.subscribe{flex-shrink:0}}
+
+/* Listing pages start straight with the stories */
+.listingPage{padding-top:34px;border-bottom:0}
