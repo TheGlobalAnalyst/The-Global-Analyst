@@ -12,7 +12,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 
-const VERSION = '1.1.5';
+const VERSION = '1.1.6';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -170,7 +170,7 @@ function newsletterHtml(date: string, arts: any[]) {
     if (heading !== section) { h.push('<h2 style="color:#000;font-size:15px;letter-spacing:.06em;border-top:2px solid #d90000;padding-top:12px;margin-top:28px">' + heading + '</h2>'); section = heading; }
     const url = `${WEBSITE}/articles/${a.slug}`;
     if (heading === 'ALSO IMPORTANT') {
-      h.push('<p style="margin:10px 0"><span style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(a.geography_label) + '</span><br><a href="' + url + '" style="color:#000000 !important;text-decoration:none;font-weight:bold"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a></p>');
+      h.push('<p style="margin:10px 0"><span style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(a.geography_label) + '</span><br><a href="' + url + '" style="color:#000000 !important;text-decoration:none;font-weight:bold"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a>&nbsp; <a href="' + url + '" style="color:#d90000;text-decoration:underline;white-space:nowrap">Read</a></p>');
     } else {
       const label = heading === 'MORE' ? a.genre[0].toUpperCase() + a.genre.slice(1) : a.geography_label;
       h.push('<p style="margin:18px 0 4px;font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(label) + '</p>' +
