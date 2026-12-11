@@ -12,7 +12,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 
-const VERSION = '1.1.6';
+const VERSION = '1.1.8';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -159,7 +159,7 @@ async function withdraw(p: any) {
 
 function newsletterHtml(date: string, arts: any[]) {
   const d = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
-  const link = 'color:#d90000;text-decoration:underline';
+  const link = 'color:#d90000 !important;text-decoration:underline';
   const h = ['<div hidden aria-hidden="true" style="display:none!important;max-height:0;overflow:hidden">' + escape(arts[0].teaser) + '</div>',
     '<div style="font-family:Arial,sans-serif;color:#171717;max-width:640px;margin:0 auto;padding:24px 16px">',
     '<div style="text-align:center"><img src="' + WEBSITE + '/logo.png" alt="The Global Analyst" width="72" height="72" style="display:block;margin:0 auto 12px;border:0">',
@@ -167,15 +167,15 @@ function newsletterHtml(date: string, arts: any[]) {
   let section = '';
   for (const a of arts) {
     const heading = a.placement === 'more' ? 'MORE' : a.placement === 'also' ? 'ALSO IMPORTANT' : 'TOP STORIES';
-    if (heading !== section) { h.push('<h2 style="color:#000;font-size:15px;letter-spacing:.06em;border-top:2px solid #d90000;padding-top:12px;margin-top:28px">' + heading + '</h2>'); section = heading; }
+    if (heading !== section) { h.push('<h2 style="color:#d90000;font-size:15px;letter-spacing:.06em;border-top:2px solid #d90000;padding-top:12px;margin-top:28px">' + heading + '</h2>'); section = heading; }
     const url = `${WEBSITE}/articles/${a.slug}`;
     if (heading === 'ALSO IMPORTANT') {
-      h.push('<p style="margin:10px 0"><span style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(a.geography_label) + '</span><br><a href="' + url + '" style="color:#000000 !important;text-decoration:none;font-weight:bold"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a>&nbsp; <a href="' + url + '" style="color:#d90000;text-decoration:underline;white-space:nowrap">Read</a></p>');
+      h.push('<p style="margin:10px 0"><span style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(a.geography_label) + '</span><br><a href="' + url + '" style="color:#000000 !important;text-decoration:none;font-weight:bold"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a>&nbsp; <a href="' + url + '" style="color:#d90000 !important;text-decoration:underline;white-space:nowrap"><span style="color:#d90000 !important">Read</span></a></p>');
     } else {
       const label = heading === 'MORE' ? a.genre[0].toUpperCase() + a.genre.slice(1) : a.geography_label;
       h.push('<p style="margin:18px 0 4px;font-size:12px;font-weight:bold;text-transform:uppercase;color:#555">' + escape(label) + '</p>' +
         '<h3 style="margin:0 0 6px;color:#000;font-size:19px;line-height:1.3"><a href="' + url + '" style="color:#000000 !important;text-decoration:none"><span style="color:#000000 !important">' + escape(a.headline) + '</span></a></h3>' +
-        '<p style="margin:0 0 6px;line-height:1.5">' + escape(a.teaser) + '</p><p style="margin:0"><a href="' + url + '" style="' + link + '">Read more</a></p>');
+        '<p style="margin:0 0 6px;line-height:1.5">' + escape(a.teaser) + '</p><p style="margin:0"><a href="' + url + '" style="' + link + '"><span style="color:#d90000 !important">Read more</span></a></p>');
     }
   }
   h.push('<p style="margin-top:32px;font-size:12px;color:#666">The Sahel Brief is produced by The Global Analyst’s AI-powered newsroom.</p></div>');
