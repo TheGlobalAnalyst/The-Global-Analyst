@@ -18,6 +18,7 @@ create table if not exists public.source_registry (
   last_checked_at timestamptz
 );
 alter table public.source_registry enable row level security;
+grant select, insert, update, delete on public.source_registry to service_role;
 
 insert into public.source_registry (id, name, country, lang, start_url, feed_url) values
 ('studio-tamani','Studio Tamani','Mali','fr','https://www.studiotamani.org/',null),
