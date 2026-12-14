@@ -146,7 +146,9 @@ export async function save(ctx: Ctx, p: any) {
   const today = ctx.berlinToday();
   must(Array.isArray(p?.items) && p.items.length >= 1 && p.items.length <= 80, 'items', '1-80 items');
   const results = [];
-  for (const it of p.items) {
+  const errors: any[] = [];
+  for (const [n, it] of p.items.entries()) {
+   try {
     const id = it.id ? String(it.id) : null;
     const { data: cur } = id ? await db.from('memories').select('*').eq('id', id).maybeSingle() : { data: null };
     if (it.kind !== undefined) must(KINDS.includes(it.kind), 'kind', `kind must be one of ${KINDS.join(', ')}`);
@@ -184,8 +186,13 @@ export async function save(ctx: Ctx, p: any) {
       if (error) throw new Error(`${cur.id}: ${error.message}`);
       results.push({ id: cur.id, updated: Object.keys(patch).filter(k => k !== 'history'), reinforced: reinforce });
     }
+   } catch (e) {
+    // One bad item never stops the rest of the batch.
+    errors.push({ item: n + 1, id: it?.id ?? null, title: it?.title ?? null, error: String((e as Error)?.message || e) });
+   }
   }
-  return { saved: results.length, results };
+  return { saved: results.length, failed: errors.length, results, errors,
+    ...(errors.length ? { note: 'Some items were not saved; fix them and save only those again.' } : {}) };
 }
 
 export async function recall(ctx: Ctx, p: any) {
