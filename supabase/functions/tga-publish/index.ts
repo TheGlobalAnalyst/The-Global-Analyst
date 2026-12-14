@@ -14,7 +14,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 import { sweepSources, sweepGroup, fetchArticle, SOURCE_TOOLS_SCHEMA } from './sources.ts';
 
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };

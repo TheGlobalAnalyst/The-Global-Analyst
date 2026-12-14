@@ -93,18 +93,28 @@ function parseRobots(txt: string) {
 // ---------- fetching ----------
 class FetchError extends Error { constructor(public code: string, public http = 0) { super(code); } }
 const pageCache = new Map<string, { at: number; res: { status: number; finalUrl: string; text: string } }>();
-async function fetchText(url: string, hosts: Set<string>, timeout = TIMEOUT_MS, accept = '*/*') {
+async function fetchText(url: string, hosts: Set<string>, timeout = TIMEOUT_MS, accept = '*/*', retry = true) {
   const hit = pageCache.get(url);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.res;
   let current = url;
   for (let hop = 0; hop < 6; hop++) {
     if (!hostAllowed(hosts, current)) throw new FetchError(hop ? 'redirect_off_registry' : 'domain_not_allowed');
     if (!(await robotsAllows(current))) throw new FetchError('robots');
-    let r: Response;
-    try {
-      r = await fetch(current, { redirect: 'manual', signal: AbortSignal.timeout(timeout),
-        headers: { 'User-Agent': UA, Accept: accept, 'Accept-Language': 'fr,en;q=0.8,ar;q=0.6' } });
-    } catch (e) { throw new FetchError(String(e).includes('Timeout') || String(e).includes('abort') ? 'timeout' : 'network: ' + String(e).slice(0, 80)); }
+    let r: Response | null = null;
+    // A refusal, rate limit, server error or timeout gets one calm retry after a pause.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        r = await fetch(current, { redirect: 'manual', signal: AbortSignal.timeout(timeout),
+          headers: { 'User-Agent': UA, Accept: accept, 'Accept-Language': 'fr,en;q=0.8,ar;q=0.6' } });
+      } catch (e) {
+        const code = String(e).includes('Timeout') || String(e).includes('abort') ? 'timeout' : 'network: ' + String(e).slice(0, 80);
+        if (attempt === 0 && retry) { await new Promise(res => setTimeout(res, 3000)); continue; }
+        throw new FetchError(code);
+      }
+      if (attempt === 0 && retry && [403, 429, 500, 502, 503, 504].includes(r.status)) { await r.body?.cancel(); r = null; await new Promise(res => setTimeout(res, 4000)); continue; }
+      break;
+    }
+    if (!r) throw new FetchError('no_response');
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { await r.body?.cancel(); current = new URL(r.headers.get('location')!, current).href; continue; }
     if (!r.ok) { await r.body?.cancel(); throw new FetchError('http_' + r.status, r.status); }
     const bytes = await readCapped(r);
@@ -301,7 +311,7 @@ async function sweepOutlet(o: Outlet, since: number, maxPer: number, hosts: Set<
       const items: any[] = [];
       for (let i = 0; i < links.length && !late(); i += 5) {
         const batch = await Promise.all(links.slice(i, i + 5).map(async l => {
-          try { const a = await fetchText(l.url, hosts, 8000); return { title: pageTitle(a.text) || l.text, url: a.finalUrl, published_at: pageDate(a.text) || bylineDate(a.text) || urlDate(a.finalUrl), summary: (metaContent(a.text, ['og:description', 'description']) || '').slice(0, 300) || null }; }
+          try { const a = await fetchText(l.url, hosts, 8000, '*/*', false); return { title: pageTitle(a.text) || l.text, url: a.finalUrl, published_at: pageDate(a.text) || bylineDate(a.text) || urlDate(a.finalUrl), summary: (metaContent(a.text, ['og:description', 'description']) || '').slice(0, 300) || null }; }
           catch { return null; }
         }));
         items.push(...batch.filter(Boolean));
@@ -329,7 +339,12 @@ async function sweepOutlet(o: Outlet, since: number, maxPer: number, hosts: Set<
       if (!o.feed_url) for (const g of FEED_GUESSES) { const u = origin + g; if (u !== prefUrl) plan.push(() => tryFeed(u, 'feed')); }
       for (const s of SITEMAPS) { const u = origin + s; if (u !== prefUrl) plan.push(() => tryFeed(u, 'sitemap')); }
       if (pref !== 'homepage') plan.push(tryHomepage);
-      for (const step of plan) { if (late()) { errors.push('outlet deadline reached'); break; } if (await step()) break; }
+      for (const step of plan) {
+        if (late()) { errors.push('outlet deadline reached'); break; }
+        if (await step()) break;
+        // The site refused us even after a retry: stop instead of trying more addresses, which only looks like crawling.
+        if (status.http_status === 403 || status.http_status === 429) { errors.push('refused by the site; stopped'); break; }
+      }
     }
   } catch (e) { errors.push(String((e as Error).message || e).slice(0, 120)); }
 
