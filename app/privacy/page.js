@@ -3,7 +3,7 @@ import styles from '../about/page.module.css';
 export const metadata = { title: 'Privacy', description: 'How The Global Analyst handles personal data.' };
 
 const CONTACT = 'thesahelbrief@gmail.com';
-const UPDATED = '10 December 2026';
+const UPDATED = '16 December 2026';
 
 function Block({ title, children }) {
   return (
@@ -20,7 +20,7 @@ export default function Privacy(){
       <section className={styles.hero}>
         <p className={styles.eyebrow}>Privacy</p>
         <h1>How we handle your data</h1>
-        <p className={styles.deck}>We collect as little as we can. This website sets no cookies and uses no analytics or advertising trackers. Last updated {UPDATED}.</p>
+        <p className={styles.deck}>We collect as little as we can. This website sets no cookies and uses no advertising trackers. We count visits with cookie-free Vercel Web Analytics. Last updated {UPDATED}.</p>
       </section>
 
       <Block title="Who is responsible">
@@ -29,6 +29,7 @@ export default function Privacy(){
 
       <Block title="Visiting the website">
         <p>When you open a page, our hosting provider Vercel automatically processes technical data needed to deliver it, such as your IP address, browser type and the time of the request, and keeps it in short-lived server logs for security and troubleshooting. The legal basis is our legitimate interest in running a secure website (Art. 6(1)(f) GDPR).</p>
+        <p>We also use Vercel Web Analytics to see, in aggregate, which pages are read and which websites send us readers. It sets no cookies and stores nothing on your device. Instead of identifying you, it groups each visit using a hash of the request that is discarded every 24 hours, so it cannot follow you across days or across other websites. We see only totals such as page views, the referring site, country, browser and device type. The legal basis is our legitimate interest in understanding how our journalism is found and read (Art. 6(1)(f) GDPR).</p>
       </Block>
 
       <Block title="The newsletter">
