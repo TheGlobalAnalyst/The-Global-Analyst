@@ -3,18 +3,21 @@
 // A small MCP server (JSON-RPC over HTTP POST) for the daily newsroom run.
 // Access: the URL path must end in the secret PUBLISH_TOKEN, which the owner
 // sets in the Supabase dashboard and pastes into the Claude connector himself.
-// Provider keys (BUTTONDOWN_API_KEY, BUFFER_API_KEY) live only in this
+// Provider keys (BUTTONDOWN_API_KEY, BUFFER_API_KEY, BUZZSPROUT_API_TOKEN) live only in this
 // function's secrets and never reach the model.
 //
 // Tools: tga_status, tga_publish_edition, tga_verify_edition, tga_withdraw,
 // tga_send_newsletter, tga_create_social_drafts, and the weighted memory:
 // tga_memory_briefing, tga_memory_save, tga_memory_recall, and the source sweep:
-// tga_sweep_sources, tga_fetch_article.
+// tga_sweep_sources, tga_fetch_article, and the podcast on Buzzsprout:
+// tga_podcast_create_episode, tga_podcast_complete_upload, tga_podcast_publish_episode,
+// tga_podcast_episodes (BUZZSPROUT_API_TOKEN, optional BUZZSPROUT_PODCAST_ID).
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 import { sweepSources, sweepGroup, fetchArticle, SOURCE_TOOLS_SCHEMA } from './sources.ts';
+import { createEpisode, completeUpload, publishEpisode, listEpisodes, podcastStatus, PODCAST_TOOLS_SCHEMA } from './podcast.ts';
 
-const VERSION = '1.5.2';
+const VERSION = '1.6.0';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -107,8 +110,9 @@ async function status() {
     version: VERSION, website: WEBSITE, published_articles: count, recent_editions: eds,
     rules: { placements: 'lead (exactly one, first) → top → more → also', more_max: MAX_MORE, more_genres: PREMIUM, authors: ROSTER,
       sources: '1-40 per article, https url + publisher', newsletter_recipient: "today's edition: all subscribers; any other date (tests): " + OWNER + ' only',
-      social: "today's edition: posts with a [HH:MM] Berlin slot are scheduled; others and tests stay drafts" },
-    providers: { buttondown: !!Deno.env.get('BUTTONDOWN_API_KEY'), buffer: !!Deno.env.get('BUFFER_API_KEY') },
+      social: "today's edition: posts with a [HH:MM] Berlin slot are scheduled; others and tests stay drafts",
+      podcast: "one Buzzsprout episode per edition date; only today's is published, other dates stay private" },
+    providers: { buttondown: !!Deno.env.get('BUTTONDOWN_API_KEY'), buffer: !!Deno.env.get('BUFFER_API_KEY'), buzzsprout: await podcastStatus(ctx()) },
     social_channels: Deno.env.get('BUFFER_API_KEY') ? await bufferChannels().then(c => ({ ready: Object.keys(c.map), on_buffer: c.list })) : null,
   };
 }
@@ -348,6 +352,14 @@ const TOOLS: [string, string, unknown, (a: any) => Promise<unknown>][] = [
     MEMORY_TOOLS_SCHEMA.save, (a: any) => memorySave(ctx(), a)],
   ['tga_memory_recall', 'Search the whole memory, including faded items, by id, keyword, country or kind. Returns full detail and whether each item is still present.',
     MEMORY_TOOLS_SCHEMA.recall, (a: any) => recall(ctx(), a)],
+  ['tga_podcast_create_episode', 'Step 1 of the podcast upload to Buzzsprout: creates the private episode for an edition date (a re-run reuses that date\'s episode and updates its title and notes) and starts an MP3 upload. Returns episode_id, upload_id and a presigned upload_url: PUT exactly byte_size bytes there with no Authorization header, then call tga_podcast_complete_upload.',
+    PODCAST_TOOLS_SCHEMA.create, (a: any) => createEpisode(ctx(), a)],
+  ['tga_podcast_complete_upload', 'Step 2: after the MP3 bytes are PUT to upload_url, attach them to the episode so Buzzsprout starts encoding.',
+    PODCAST_TOOLS_SCHEMA.complete, (a: any) => completeUpload(ctx(), a)],
+  ['tga_podcast_publish_episode', 'Step 3: publish the episode once encoding is done. Answers encoding while Buzzsprout is still processing (call again after a minute). Only today\'s edition (Berlin date) goes public; any other date stays private as a test. Once per edition date.',
+    PODCAST_TOOLS_SCHEMA.publish, (a: any) => publishEpisode(ctx(), a)],
+  ['tga_podcast_episodes', 'Read-only: the newest podcast episodes on Buzzsprout with their public or private state and duration.',
+    PODCAST_TOOLS_SCHEMA.list, (a: any) => listEpisodes(ctx(), a)],
 ];
 
 async function safeEqual(a: string, b: string) { return (await sha256(a)) === (await sha256(b)); }
