@@ -18,13 +18,18 @@ type Ctx = { db: any; must: (ok: unknown, code: string, msg?: string) => void; b
 
 const isDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z'));
 const podcastId = () => (Deno.env.get('BUZZSPROUT_PODCAST_ID') || DEFAULT_PODCAST_ID).trim();
-export const buzzsproutConfigured = () => !!Deno.env.get('BUZZSPROUT_API_TOKEN');
+// BUZZSPROUT_API_TOKEN is the documented name; the other spellings are accepted too.
+const TOKEN_NAMES = ['BUZZSPROUT_API_TOKEN', 'BUZZSPROUT_API_KEY', 'BUZZSPROUT_TOKEN', 'BUZZSPROUT_KEY', 'BUZZSPROUT_API'];
+const tokenName = () => TOKEN_NAMES.find(n => (Deno.env.get(n) || '').trim());
+const buzzSecretNames = () => { try { return Object.keys(Deno.env.toObject()).filter(k => /buzz/i.test(k)).sort(); } catch { return []; } };
+export const buzzsproutConfigured = () => !!tokenName();
 
 class BuzzError extends Error { constructor(public code: string, msg: string) { super(msg); } }
 
 async function buzz(ctx: Ctx, method: string, path: string, body?: unknown) {
-  const token = (Deno.env.get('BUZZSPROUT_API_TOKEN') || '').trim();
-  ctx.must(token, 'buzzsprout_not_configured', 'BUZZSPROUT_API_TOKEN secret is not set');
+  const name = tokenName();
+  ctx.must(name, 'buzzsprout_not_configured', 'BUZZSPROUT_API_TOKEN secret is not set');
+  const token = Deno.env.get(name!)!.trim().replace(/^Token token=/i, '');
   const r = await fetch(API + path, {
     method, redirect: 'error', signal: AbortSignal.timeout(20000),
     headers: { Authorization: `Token token=${token}`, 'User-Agent': USER_AGENT, Accept: 'application/json',
@@ -32,7 +37,7 @@ async function buzz(ctx: Ctx, method: string, path: string, body?: unknown) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await r.text();
-  if (r.status === 401 || r.status === 403) throw new BuzzError('buzzsprout_unauthorized', `${r.status}: the BUZZSPROUT_API_TOKEN secret was refused (check the token under Profile → API in Buzzsprout)`);
+  if (r.status === 401 || r.status === 403) throw new BuzzError('buzzsprout_unauthorized', `${r.status}: the ${name} secret was refused (check the token under Profile → API in Buzzsprout)`);
   if (!r.ok) throw new BuzzError('buzzsprout_rejected', `${r.status}: ${text.slice(0, 300)}`);
   try { return text ? JSON.parse(text) : {}; } catch { return { http_status: r.status }; }
 }
@@ -57,13 +62,13 @@ const view = (ep: any) => ep && ({ id: ep.id, title: ep.title, private: ep.priva
 
 // For tga_status: is the token set and accepted, and which podcast it reaches.
 export async function podcastStatus(ctx: Ctx) {
-  if (!buzzsproutConfigured()) return { configured: false, podcast_id: podcastId() };
+  if (!buzzsproutConfigured()) return { configured: false, podcast_id: podcastId(), secrets_named_buzz: buzzSecretNames() };
   try {
     const list = await buzz(ctx, 'GET', '/podcasts');
     const pods = Array.isArray(list) ? list : [];
-    return { configured: true, auth_ok: true, podcast_id: podcastId(), podcast_found: pods.some((p: any) => String(p.id) === podcastId()),
+    return { configured: true, secret: tokenName(), auth_ok: true, podcast_id: podcastId(), podcast_found: pods.some((p: any) => String(p.id) === podcastId()),
       podcasts: pods.map((p: any) => ({ id: p.id, title: p.title })) };
-  } catch (e) { return { configured: true, auth_ok: false, podcast_id: podcastId(), error: (e as Error).message }; }
+  } catch (e) { return { configured: true, secret: tokenName(), auth_ok: false, podcast_id: podcastId(), error: (e as Error).message }; }
 }
 
 function validateMeta(ctx: Ctx, p: any) {
