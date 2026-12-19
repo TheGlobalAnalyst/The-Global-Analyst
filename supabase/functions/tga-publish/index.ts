@@ -11,13 +11,15 @@
 // tga_memory_briefing, tga_memory_save, tga_memory_recall, and the source sweep:
 // tga_sweep_sources, tga_fetch_article, and the podcast on Buzzsprout:
 // tga_podcast_create_episode, tga_podcast_complete_upload, tga_podcast_publish_episode,
-// tga_podcast_episodes (BUZZSPROUT_API_TOKEN, optional BUZZSPROUT_PODCAST_ID).
+// tga_podcast_episodes (BUZZSPROUT_API_TOKEN, optional BUZZSPROUT_PODCAST_ID), and the LinkedIn
+// carousel: tga_carousel_upload_url, tga_linkedin_carousel_draft (drafts only; storage bucket social-assets).
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 import { briefing, save as memorySave, recall, MEMORY_TOOLS_SCHEMA, WEIGHT_RUBRIC } from './memory.ts';
 import { sweepSources, sweepGroup, fetchArticle, SOURCE_TOOLS_SCHEMA } from './sources.ts';
 import { createEpisode, completeUpload, publishEpisode, listEpisodes, podcastStatus, PODCAST_TOOLS_SCHEMA } from './podcast.ts';
+import { carouselUploadUrl, linkedinCarouselDraft, CAROUSEL_TOOLS_SCHEMA } from './carousel.ts';
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -111,7 +113,8 @@ async function status() {
     rules: { placements: 'lead (exactly one, first) → top → more → also', more_max: MAX_MORE, more_genres: PREMIUM, authors: ROSTER,
       sources: '1-40 per article, https url + publisher', newsletter_recipient: "today's edition: all subscribers; any other date (tests): " + OWNER + ' only',
       social: "today's edition: posts with a [HH:MM] Berlin slot are scheduled; others and tests stay drafts",
-      podcast: "one Buzzsprout episode per edition date; only today's is published, other dates stay private" },
+      podcast: "one Buzzsprout episode per edition date; only today's is published, other dates stay private",
+      linkedin_carousel: 'test week: always an unpublished Buffer draft; every figure and quote checked word for word against the published articles' },
     providers: { buttondown: !!Deno.env.get('BUTTONDOWN_API_KEY'), buffer: !!Deno.env.get('BUFFER_API_KEY'), buzzsprout: await podcastStatus(ctx()) },
     social_channels: Deno.env.get('BUFFER_API_KEY') ? await bufferChannels().then(c => ({ ready: Object.keys(c.map), on_buffer: c.list })) : null,
   };
@@ -360,6 +363,10 @@ const TOOLS: [string, string, unknown, (a: any) => Promise<unknown>][] = [
     PODCAST_TOOLS_SCHEMA.publish, (a: any) => publishEpisode(ctx(), a)],
   ['tga_podcast_episodes', 'Read-only: the newest podcast episodes on Buzzsprout with their public or private state and duration.',
     PODCAST_TOOLS_SCHEMA.list, (a: any) => listEpisodes(ctx(), a)],
+  ['tga_carousel_upload_url', 'Step 1 of the LinkedIn carousel: a one-time signed upload URL (valid 2 hours) for the rendered carousel PDF. PUT the PDF there, then call tga_linkedin_carousel_draft with the returned path.',
+    CAROUSEL_TOOLS_SCHEMA.upload, (a: any) => carouselUploadUrl(ctx(), a)],
+  ['tga_linkedin_carousel_draft', 'Step 2: checks every figure and quotation on the slides word for word against the published lead and top stories of that edition, checks the PDF has one page per slide, then uploads it to Buffer and saves it as an unpublished LinkedIn document draft (never posts, in this version). Pass the same slides JSON the PDF was built from. Answers rebuild when one slide fails (drop or fix it, upload again, call again) and blocked when more than one fails (post the plain-text LinkedIn post instead). Once per edition date.',
+    CAROUSEL_TOOLS_SCHEMA.draft, (a: any) => linkedinCarouselDraft({ ...ctx(), log, linkedinChannel: () => bufferChannels().then(c => c.map.linkedin) }, a)],
 ];
 
 async function safeEqual(a: string, b: string) { return (await sha256(a)) === (await sha256(b)); }
