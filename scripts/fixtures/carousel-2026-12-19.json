@@ -1,0 +1,185 @@
+{
+  "brand": "The Sahel Brief",
+  "publisher": "The Global Analyst",
+  "date_label": "19 December 2026",
+  "cover": {
+    "kicker": "Why today matters",
+    "hook": "Washington ties the Sahel juntas’ new Iran pact to the threat of sanctions",
+    "dek": "No measures have been announced. Iran is the first partner of Mali, Burkina Faso and Niger whose ties the US has publicly linked to sanctions.",
+    "inside": [
+      [
+        "Mali · Burkina Faso · Niger",
+        "The US sanctions warning over Iran"
+      ],
+      [
+        "Burkina Faso",
+        "A press code that can jail journalists"
+      ],
+      [
+        "Mali",
+        "JNIM claims a drone attack on Gao"
+      ],
+      [
+        "Sudan",
+        "A brigade heads to Fashaga"
+      ],
+      [
+        "Mauritania",
+        "30,115 foreigners expelled this year"
+      ]
+    ]
+  },
+  "stories": [
+    {
+      "slug": "2026-12-19-us-warns-mali-burkina-faso-and-niger-of-sanctions-over",
+      "kicker": "Mali · Burkina Faso · Niger",
+      "headline": "US warns Mali, Burkina Faso and Niger of sanctions over their Iran pact",
+      "dek": "No measures have been announced. US Africa Command says the three states are free to choose their partners.",
+      "map": {
+        "highlight": [
+          "MLI",
+          "BFA",
+          "NER"
+        ],
+        "pins": [
+          [
+            "Niamey",
+            2.11,
+            13.51
+          ]
+        ],
+        "extent": [
+          -12.5,
+          16.5,
+          9.0,
+          25.0
+        ],
+        "labels": []
+      },
+      "quote": {
+        "text": "should expect to share in the isolation of a withering regime",
+        "by": "A State Department spokesperson, to Fox News Digital"
+      },
+      "sources": "Fox News, Points Chauds, Al Akhbar, ANP",
+      "layout": "split"
+    },
+    {
+      "slug": "2026-12-19-burkina-fasos-new-press-code-allows-journalists-to-be-jailed",
+      "kicker": "Burkina Faso",
+      "headline": "Burkina Faso's new press code allows journalists to be jailed",
+      "dek": "Until now, press offences in Burkina Faso did not carry prison terms. The code also narrows who may call themselves a journalist.",
+      "quote": {
+        "text": "Today there are offences that can lead to journalists being deprived of their liberty.",
+        "by": "Gilbert Ouédraogo, minister of communication, as reported by Lefaso.net"
+      },
+      "sources": "Lefaso.net, The Conversation Africa"
+    },
+    {
+      "slug": "2026-12-19-jnim-claims-a-drone-attack-on-the-gao-base-used",
+      "kicker": "Mali",
+      "headline": "JNIM claims a drone attack on the Gao base used by Russian forces",
+      "dek": "Residents reported heavy gunfire and explosions early on Thursday. Neither Bamako nor Moscow has commented.",
+      "layout": "split",
+      "map": {
+        "highlight": [
+          "MLI"
+        ],
+        "pins": [
+          [
+            "Gao",
+            -0.04,
+            16.27
+          ]
+        ],
+        "extent": [
+          -7.5,
+          6.5,
+          11.0,
+          22.0
+        ],
+        "labels": []
+      },
+      "contested": {
+        "title": "Claimed, not confirmed",
+        "rows": [
+          [
+            "JNIM",
+            "\"direct and precise blows\"",
+            "Points Chauds"
+          ],
+          [
+            "Regional outlets",
+            "a Su-24 and two helicopters destroyed",
+            "Points Chauds"
+          ],
+          [
+            "Official sources",
+            "no confirmation",
+            "Points Chauds"
+          ]
+        ]
+      },
+      "sources": "Points Chauds, Bamada.net, Dakaractu"
+    },
+    {
+      "slug": "2026-12-19-sudan-sends-a-brigade-to-fashaga-as-families-leave-gedaref",
+      "kicker": "Sudan",
+      "headline": "Sudan sends a brigade to Fashaga as families leave Gedaref city",
+      "dek": "Abu Aqla Keikal says a full brigade of his Sudan Shield Forces will deploy to the area on the Ethiopian border.",
+      "map": {
+        "highlight": [
+          "SDN"
+        ],
+        "pins": [
+          [
+            "Gedaref",
+            35.39,
+            14.03
+          ]
+        ]
+      },
+      "figure": {
+        "value": "225",
+        "label": "people left Gedaref city on Wednesday, the IOM said, according to Sudan War Monitor"
+      },
+      "sources": "Ultra Sudan, Sudan War Monitor"
+    },
+    {
+      "slug": "2026-12-19-mauritania-says-it-expelled-30-115-foreigners-in-2026",
+      "kicker": "Mauritania",
+      "headline": "Mauritania says it expelled 30,115 foreigners in 2026",
+      "dek": "The national police chief gave the figures in a year-end review on Friday and closed all online betting sites with immediate effect.",
+      "roster": {
+        "title": "The police's year, in their own figures",
+        "groups": [
+          [
+            "Migration",
+            [
+              "30,115 foreigners expelled",
+              "57 smuggling networks dismantled"
+            ]
+          ],
+          [
+            "Drugs seized",
+            [
+              "1,612,644 pills",
+              "755 kg of hashish",
+              "285 kg of cannabis"
+            ]
+          ],
+          [
+            "New",
+            [
+              "All online betting closed"
+            ]
+          ]
+        ]
+      },
+      "sources": "Points Chauds, Al Jazeera Arabic"
+    }
+  ],
+  "cta": {
+    "analysis": "Washington's sanctions threat will keep the AES's Iran pact on paper",
+    "analysis_by": "AI Political Analyst"
+  }
+}

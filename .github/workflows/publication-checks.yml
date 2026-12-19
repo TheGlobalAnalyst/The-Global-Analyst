@@ -16,6 +16,7 @@ jobs:
       - run: node --test scripts/python-publications.test.mjs
       - run: node scripts/sync-publication.test.mjs
       - run: node --test scripts/subscribe.test.mjs scripts/subscription-readiness.test.mjs
+      - run: node --test scripts/carousel-check.test.mjs
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
