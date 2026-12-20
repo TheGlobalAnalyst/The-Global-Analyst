@@ -1,6 +1,8 @@
 // The daily LinkedIn document carousel (PDF) as a Buffer draft.
 //
-// Test-week version: it only ever saves an unpublished Buffer draft, whatever the date.
+// Since 1.8.0 (Ben, 20 Dec 2026): with today's edition and a Berlin time the carousel is
+// scheduled (or posted now if the time has passed); otherwise it is saved as a draft.
+// The same upload URL also takes the PNG feed cards for X and Bluesky (kind "card").
 // Flow, one carousel per edition date:
 //   1. tga_carousel_upload_url: a one-time signed upload URL in the private
 //      "social-assets" bucket. The caller PUTs the rendered PDF there.
@@ -10,7 +12,7 @@
 //      rebuild without it and call again. More than one: blocked, post the text post.
 // BUFFER_API_KEY lives only in this function's secrets and never reaches the model.
 
-type Ctx = { db: any; must: (ok: unknown, code: string, msg?: string) => void; berlinToday: () => string };
+type Ctx = { db: any; must: (ok: unknown, code: string, msg?: string) => void; berlinToday: () => string; berlinTodayAt?: (h: number, m: number) => string };
 
 export const BUCKET = 'social-assets';
 const MAX_PDF = 100 * 1024 * 1024; // Buffer's limit for PDF documents
@@ -75,6 +77,13 @@ export function pdfPages(bytes: Uint8Array) {
 // ---------- step 1: upload URL ----------
 export async function carouselUploadUrl(ctx: Ctx, p: any) {
   ctx.must(isDate(p?.edition_date), 'edition_date', 'edition_date must be YYYY-MM-DD');
+  if (p?.kind === 'card') {
+    const path = `cards/${p.edition_date}-${crypto.randomUUID().slice(0, 8)}.png`;
+    const { data, error } = await ctx.db.storage.from(BUCKET).createSignedUploadUrl(path);
+    ctx.must(!error && data?.signedUrl, 'storage', `could not create an upload URL: ${error?.message || 'unknown'}`);
+    return { path, upload_url: data.signedUrl, expires: 'in 2 hours',
+      how: `PUT the PNG bytes to upload_url (curl -X PUT -H 'Content-Type: image/png' --data-binary @card.png "<upload_url>"), then pass this path as image_path on the post in tga_create_social_drafts.` };
+  }
   const path = `carousels/${p.edition_date}-${crypto.randomUUID().slice(0, 8)}.pdf`;
   const { data, error } = await ctx.db.storage.from(BUCKET).createSignedUploadUrl(path);
   ctx.must(!error && data?.signedUrl, 'storage', `could not create an upload URL: ${error?.message || 'unknown'}`);
@@ -83,14 +92,14 @@ export async function carouselUploadUrl(ctx: Ctx, p: any) {
 }
 
 // ---------- Buffer ----------
-async function bufferGraph(query: string, variables: unknown = {}) {
+export async function bufferGraph(query: string, variables: unknown = {}) {
   const r = await fetch('https://api.buffer.com', { method: 'POST', headers: { Authorization: 'Bearer ' + Deno.env.get('BUFFER_API_KEY'), 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(20000) });
   return await r.json().catch(() => ({}));
 }
 
-// The organization that owns the LinkedIn channel.
-async function linkedinOrg(channelId: string) {
+// The organization that owns a channel.
+export async function linkedinOrg(channelId: string) {
   const orgs = (await bufferGraph('query { account { organizations { id name } } }'))?.data?.account?.organizations || [];
   for (const org of orgs) {
     const res = await bufferGraph('query($id: OrganizationId!) { channels(input: { organizationId: $id }) { id service } }', { id: org.id });
@@ -101,7 +110,7 @@ async function linkedinOrg(channelId: string) {
 
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 
-async function bufferUpload(bytes: Uint8Array, filename: string, organizationId: string) {
+export async function bufferUpload(bytes: Uint8Array, filename: string, organizationId: string) {
   const r = await fetch('https://uploads.buffer.com/uploads', { method: 'POST', signal: AbortSignal.timeout(60000),
     headers: { Authorization: 'Bearer ' + Deno.env.get('BUFFER_API_KEY'), 'Tus-Resumable': '1.0.0', 'Content-Type': 'application/offset+octet-stream',
       'Upload-Length': String(bytes.byteLength), 'Upload-Metadata': `filename ${b64(filename)},organizationId ${b64(organizationId)}` },
@@ -111,7 +120,7 @@ async function bufferUpload(bytes: Uint8Array, filename: string, organizationId:
   return { http: r.status, id: j?.id as string | undefined, status: j?.status as string | undefined, raw: r.ok ? null : text.slice(0, 300) };
 }
 
-async function assetStatus(organizationId: string, id: string) {
+export async function assetStatus(organizationId: string, id: string) {
   const j = await bufferGraph('query($input: AssetsInput!) { assets(input: $input) { edges { node { id status type } } } }', { input: { organizationId, ids: [id] } });
   return { status: j?.data?.assets?.edges?.[0]?.node?.status as string | undefined, errors: j?.errors ? JSON.stringify(j.errors).slice(0, 300) : null };
 }
@@ -127,7 +136,9 @@ export async function linkedinCarouselDraft(ctx: Ctx & { log: (a: string, d: str
 
   const { data: prior } = await ctx.db.from('publish_log').select('outcome').eq('action', 'linkedin_carousel').eq('edition_date', p.edition_date);
   const done = (prior || []).map((r: any) => r.outcome).find((o: any) => o?.post_id);
-  if (done) return { status: 'skipped: a draft already exists for this edition', post_id: done.post_id };
+  if (done) return { status: 'skipped: already sent for this edition', post_id: done.post_id };
+  const slot = String(p?.time || '').match(/^(\d{1,2}):(\d{2})$/);
+  const live = !!slot && p.edition_date === ctx.berlinToday();
 
   // 1. Word-for-word check against what was actually published.
   const { data: arts } = await ctx.db.from('articles').select('slug,headline,teaser,body_markdown,placement')
@@ -177,22 +188,29 @@ export async function linkedinCarouselDraft(ctx: Ctx & { log: (a: string, d: str
     await ctx.log('linkedin_carousel', p.edition_date, null, out);
     return out;
   }
-  const input = { channelId, text: p.caption.trim(), schedulingType: 'automatic', mode: 'addToQueue', saveToDraft: true,
-    assets: [{ document: { id: assetId, title: p.title.trim() } }] };
+  const assets = [{ document: { id: assetId, title: p.title.trim() } }];
+  let input: any = { channelId, text: p.caption.trim(), schedulingType: 'automatic', mode: 'addToQueue', saveToDraft: true, assets };
+  let action = 'draft saved';
+  if (live) {
+    const due = ctx.berlinTodayAt!(+slot![1], +slot![2]);
+    if (Date.parse(due) > Date.now() + 120000) { input = { channelId, text: p.caption.trim(), schedulingType: 'automatic', mode: 'customScheduled', dueAt: due, assets }; action = 'scheduled ' + due; }
+    else { input = { channelId, text: p.caption.trim(), schedulingType: 'automatic', mode: 'shareNow', assets }; action = 'posted now (time passed)'; }
+  }
   const j = await bufferGraph('mutation($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { id } } ... on MutationError { message } } }', { input });
   const post_id = j?.data?.createPost?.post?.id || null;
-  const out = { status: post_id ? 'draft saved' : 'not saved', post_id, asset_id: assetId, pages, check: summary,
+  const out = { status: post_id ? action : 'not saved', post_id, asset_id: assetId, pages, check: summary,
     error: j?.data?.createPost?.message || (j?.errors ? JSON.stringify(j.errors).slice(0, 300) : null),
-    note: post_id ? 'Saved as an unpublished LinkedIn draft in Buffer for Ben to review. Nothing was posted.' : 'Buffer did not save the draft; see error.' };
+    note: post_id ? (live ? 'The LinkedIn carousel is scheduled in Buffer. Do not also send a plain-text LinkedIn post at that time.' : 'Saved as an unpublished LinkedIn draft in Buffer. Nothing was posted.') : 'Buffer did not take the post; see error. Post the plain-text LinkedIn post instead.' };
   await ctx.log('linkedin_carousel', p.edition_date, null, out);
   return out;
 }
 
 export const CAROUSEL_TOOLS_SCHEMA = {
-  upload: { type: 'object', required: ['edition_date'], properties: { edition_date: { type: 'string' } } },
+  upload: { type: 'object', required: ['edition_date'], properties: { edition_date: { type: 'string' }, kind: { enum: ['carousel', 'card'], description: 'carousel (PDF, default) or card (PNG feed card for X/Bluesky)' } } },
   draft: { type: 'object', required: ['edition_date', 'path', 'slides', 'caption', 'title'], properties: {
     edition_date: { type: 'string' }, path: { type: 'string', description: 'path returned by tga_carousel_upload_url' },
     slides: { type: 'object', description: 'the edition JSON the PDF was built from (cover, stories with slug, cta)' },
     caption: { type: 'string', description: 'post text above the carousel' }, title: { type: 'string', description: 'document title LinkedIn shows' },
+    time: { type: 'string', description: 'Berlin time HH:MM: with today\'s edition the carousel is scheduled then (posted now if passed); without it, a draft' },
     asset_id: { type: 'string', description: 'only when retrying after asset_processing' } } },
 };
