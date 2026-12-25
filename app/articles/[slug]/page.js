@@ -6,7 +6,10 @@ import StoryMeta from '../../../components/StoryMeta';
 import SubscribeForm from '../../../components/SubscribeForm';
 import { getArticleBySlug, getPublicListings } from '../../../lib/publication-source';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // seconds; the publish step also refreshes pages on demand (app/api/revalidate)
+
+// Render each article on its first visit, then serve it from the cache.
+export async function generateStaticParams(){ return []; }
 
 export async function generateMetadata({params}){
   const {slug} = await params;

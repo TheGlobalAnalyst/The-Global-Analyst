@@ -5,6 +5,9 @@ import { storyLabel } from '../../../lib/story-presentation.mjs';
 export const alt = 'Article from The Sahel Brief';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+// Share images are costly to draw, so build each once and keep it.
+export const revalidate = 86400;
+export async function generateStaticParams(){ return []; }
 
 export default async function Image({ params }) {
   const { slug } = await params;
