@@ -4,7 +4,9 @@ import StoryMeta from '../../../components/StoryMeta';
 import { editorialTopicLabel } from '../../../lib/story-presentation.mjs';
 import { getCountryArticles } from '../../../lib/publication-source';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // seconds; the publish step also refreshes pages on demand (app/api/revalidate)
+
+export async function generateStaticParams(){ return []; }
 
 export async function generateMetadata({params}){
   const {country} = await params;

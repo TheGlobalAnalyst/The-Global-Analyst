@@ -19,7 +19,7 @@ import { sweepSources, sweepGroup, fetchArticle, SOURCE_TOOLS_SCHEMA } from './s
 import { createEpisode, completeUpload, publishEpisode, listEpisodes, podcastStatus, PODCAST_TOOLS_SCHEMA } from './podcast.ts';
 import { carouselUploadUrl, linkedinCarouselDraft, CAROUSEL_TOOLS_SCHEMA, BUCKET, bufferUpload, assetStatus, linkedinOrg, checkClaims } from './carousel.ts';
 
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 const WEBSITE = 'https://www.theglobalanalyst.com';
 const OWNER = 'benjaminmoscovici@gmail.com';
 const BUFFER_CHANNELS: Record<string, string> = { twitter: '6abc1a79ea19ca0bde280931', linkedin: '6abc13a5ea19ca0bde27b3ac' };
@@ -50,6 +50,18 @@ const selfUrl = () => `${Deno.env.get('SUPABASE_URL')}/functions/v1/tga-publish/
 const ctx = () => ({ db, must, berlinToday, selfUrl });
 const log = (action: string, edition_date: string | null, input_sha256: string | null, outcome: unknown) =>
   db.from('publish_log').insert({ action, edition_date, input_sha256, outcome });
+
+// The website caches pages and share images; ask it to refresh them now so a
+// publish, correction or withdrawal shows at once (otherwise within 5 minutes).
+// Needs the REVALIDATE_SECRET secret, the same value as in the Vercel project.
+async function refreshSite() {
+  const secret = Deno.env.get('REVALIDATE_SECRET');
+  if (!secret) return { refreshed: false, reason: 'REVALIDATE_SECRET not set' };
+  try {
+    const r = await fetch(`${WEBSITE}/api/revalidate`, { method: 'POST', headers: { Authorization: 'Bearer ' + secret }, signal: AbortSignal.timeout(15000) });
+    return { refreshed: r.ok, http: r.status };
+  } catch (e) { return { refreshed: false, error: String(e) }; }
+}
 
 // ---------- validation ----------
 function validateEdition(p: any) {
@@ -161,6 +173,7 @@ async function publishEdition(p: any) {
   if (dropped.length) await db.from('articles').update({ status: 'withdrawn' }).in('slug', dropped);
   const outcome = { status: 'published', edition_date: p.edition_date, withdrawn: dropped,
     articles: rows.map((r: any) => ({ order: r.editorial_order, placement: r.placement, genre: r.genre, headline: r.headline, url: `${WEBSITE}/articles/${r.slug}` })) };
+  (outcome as any).site_cache = await refreshSite();
   await log('publish_edition', p.edition_date, hash, outcome);
   return outcome;
 }
@@ -197,7 +210,7 @@ async function withdraw(p: any) {
   const { data, error } = await (p.slug ? q.eq('slug', p.slug) : q.eq('edition_date', p.edition_date)).select('slug');
   if (error) throw new Fail('db', error.message);
   if (!p.slug) await db.from('editions').update({ status: 'withdrawn' }).eq('edition_date', p.edition_date);
-  const outcome = { withdrawn: (data || []).map(r => r.slug) };
+  const outcome = { withdrawn: (data || []).map(r => r.slug), site_cache: await refreshSite() };
   await log('withdraw', p.edition_date || null, null, outcome);
   return outcome;
 }

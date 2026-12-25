@@ -1,6 +1,6 @@
 import { getPublicListings } from '../lib/publication-source';
 
-export const dynamic='force-dynamic';
+export const revalidate = 3600; // refreshed on demand when an edition is published
 
 export default async function sitemap(){
   const articles = await getPublicListings();

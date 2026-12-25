@@ -4,7 +4,7 @@ import StoryMeta from '../components/StoryMeta';
 import { getHomepageData } from '../lib/publication-source';
 import SubscribeForm from '../components/SubscribeForm';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // seconds; the publish step also refreshes pages on demand (app/api/revalidate)
 
 const place = story => story.geography_label || story.countries?.[0] || 'Sahel';
 
