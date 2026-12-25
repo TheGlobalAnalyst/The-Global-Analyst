@@ -2,7 +2,8 @@
 //
 // Since 1.8.0 (Ben, 20 Dec 2026): with today's edition and a Berlin time the carousel is
 // scheduled (or posted now if the time has passed); otherwise it is saved as a draft.
-// The same upload URL also takes the PNG feed cards for X and Bluesky (kind "card").
+// The same upload URL also takes the PNG feed cards for X and Bluesky (kind "card") and the
+// morning video, an MP4 for LinkedIn, X and Bluesky (kind "video").
 // Flow, one carousel per edition date:
 //   1. tga_carousel_upload_url: a one-time signed upload URL in the private
 //      "social-assets" bucket. The caller PUTs the rendered PDF there.
@@ -77,6 +78,13 @@ export function pdfPages(bytes: Uint8Array) {
 // ---------- step 1: upload URL ----------
 export async function carouselUploadUrl(ctx: Ctx, p: any) {
   ctx.must(isDate(p?.edition_date), 'edition_date', 'edition_date must be YYYY-MM-DD');
+  if (p?.kind === 'video') {
+    const path = `videos/${p.edition_date}-${crypto.randomUUID().slice(0, 8)}.mp4`;
+    const { data, error } = await ctx.db.storage.from(BUCKET).createSignedUploadUrl(path);
+    ctx.must(!error && data?.signedUrl, 'storage', `could not create an upload URL: ${error?.message || 'unknown'}`);
+    return { path, upload_url: data.signedUrl, expires: 'in 2 hours',
+      how: `PUT the MP4 bytes to upload_url (curl -X PUT -H 'Content-Type: video/mp4' --data-binary @video.mp4 "<upload_url>"), then pass this path as video_path on each post in tga_create_social_drafts.` };
+  }
   if (p?.kind === 'card') {
     const path = `cards/${p.edition_date}-${crypto.randomUUID().slice(0, 8)}.png`;
     const { data, error } = await ctx.db.storage.from(BUCKET).createSignedUploadUrl(path);
@@ -206,7 +214,7 @@ export async function linkedinCarouselDraft(ctx: Ctx & { log: (a: string, d: str
 }
 
 export const CAROUSEL_TOOLS_SCHEMA = {
-  upload: { type: 'object', required: ['edition_date'], properties: { edition_date: { type: 'string' }, kind: { enum: ['carousel', 'card'], description: 'carousel (PDF, default) or card (PNG feed card for X/Bluesky)' } } },
+  upload: { type: 'object', required: ['edition_date'], properties: { edition_date: { type: 'string' }, kind: { enum: ['carousel', 'card', 'video'], description: 'carousel (PDF, default), card (PNG feed card for X/Bluesky) or video (MP4 for a post on any of the three services)' } } },
   draft: { type: 'object', required: ['edition_date', 'path', 'slides', 'caption', 'title'], properties: {
     edition_date: { type: 'string' }, path: { type: 'string', description: 'path returned by tga_carousel_upload_url' },
     slides: { type: 'object', description: 'the edition JSON the PDF was built from (cover, stories with slug, cta)' },
