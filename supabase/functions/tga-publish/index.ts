@@ -263,7 +263,7 @@ async function sendNewsletter(p: any) {
   const body = '<!-- buttondown-editor-mode: fancy -->\n' + newsletterHtml(p.edition_date, arts!);
   let id: string;
   if (live) {
-    const email = await buttondown('/emails', 'POST', { subject, body, status: 'about_to_send', archival_mode: 'enabled',
+    const email = await buttondown('/emails', 'POST', { subject, body, status: 'about_to_send', archival_mode: 'disabled',
       metadata: { delivery_mode: 'tga_publish_subscribers', edition_date: p.edition_date } }, { 'X-Buttondown-Live-Dangerously': 'true' });
     must(typeof email.id === 'string', 'buttondown_no_id'); id = email.id;
   } else {
